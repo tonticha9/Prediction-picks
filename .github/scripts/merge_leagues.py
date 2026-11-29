@@ -389,4 +389,60 @@ def main():
                 x = x[[not t for t in thin_m]]
         n_added = len(x)
         pred = pd.concat([pred[PRED_COLS + ['league']], x], ignore_index=True)
-        log(f"   ligi 5: safu {n_added} zimeongezwa ({x[['HomeTeam', 
+        log(f"   ligi 5: safu {n_added} zimeongezwa ({x[['HomeTeam', 'AwayTeam', 'match_date']].drop_duplicates().shape[0]} mechi): "
+            f"{x['league'].value_counts().to_dict()}")
+    pred = pred[PRED_COLS + ['league']]
+    pred.to_csv(os.path.join(DATA, 'predictions.csv'), index=False)
+    _n5set = ('NOR', 'MEX', 'BRA', 'E2', 'EC')
+    _in5 = pred[pred['league'].isin(_n5set)]
+    log(f"MUHTASARI ligi 5: kutoka Kaggle {0 if n5 is None else len(n5)} safu | zimeongezwa {n_added} | ziko kwenye predictions.csv {len(_in5)} safu, "
+        f"mechi {_in5[['HomeTeam', 'AwayTeam', 'match_date']].drop_duplicates().shape[0]}, ligi {_in5['league'].value_counts().to_dict()}")
+
+    # 4. value_bets.csv
+    vb = read_csv_safe(os.path.join(DATA, 'value_bets.csv'))
+    if vb is not None and len(vb) and 'market' in vb.columns:
+        vb['league'] = [league_of(h, a, mp) for h, a in zip(vb['HomeTeam'], vb['AwayTeam'])]
+        vb, rmv = apply_gates(vb, allowed, 'value_bets')
+        vb.to_csv(os.path.join(DATA, 'value_bets.csv'), index=False)
+        log(f"   value_bets.csv: safu {rmv} zimeondolewa, safu {len(vb)} zimebaki")
+    elif vb is not None and 'league' not in vb.columns:
+        vb['league'] = ''
+        vb.to_csv(os.path.join(DATA, 'value_bets.csv'), index=False)
+
+    # 5. combos.csv: ondoa combos zenye mguu uliofichwa
+    cb = read_csv_safe(os.path.join(DATA, 'combos.csv'))
+    if cb is not None and len(cb) and 'legs' in cb.columns and allowed is not None:
+        leg_re = re.compile(r'^(.*?) vs (.*): ([A-Za-z0-9_]+) @[0-9.]+$')
+
+        def _leg_hidden(leg):
+            mt = leg_re.match(leg.strip())
+            if not mt:
+                return False          # leg isiyoeleweka: usiiguse
+            h, a, mk = mt.group(1), mt.group(2), mt.group(3)
+            lg = league_of(h, a, mp)
+            return bool(lg and mk in GATE_NAMES and lg in allowed and mk not in allowed[lg])
+
+        keep_c = np.array([not any(_leg_hidden(x) for x in str(lg_).split(' + ')) for lg_ in cb['legs']], dtype=bool)
+        n_rm_c = int((~keep_c).sum())
+        if n_rm_c and not keep_c.any():
+            warn("combos: zote zingeondolewa na gates - ulinzi umezuia; combos.csv haijaguswa.")
+        elif n_rm_c:
+            cb[keep_c].to_csv(os.path.join(DATA, 'combos.csv'), index=False)
+            log(f"   combos.csv: combos {n_rm_c} zenye mguu uliofichwa zimeondolewa, {int(keep_c.sum())} zimebaki")
+        else:
+            log("   combos.csv: hakuna combo yenye mguu uliofichwa")
+
+    log("✅ merge_leagues imekamilika.")
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main() or 0)
+    except SystemExit:
+        raise
+    except Exception as e:      # data ya awali inabaki; workflow ina continue-on-error
+        import traceback
+        traceback.print_exc()
+        warn(f"merge_leagues imeshindwa: {type(e).__name__}: {e}")
+        sys.exit(1)
