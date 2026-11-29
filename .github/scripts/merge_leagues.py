@@ -1,5 +1,11 @@
 """
-.github/scripts/merge_leagues.py  -  v5 (Nov 27 2026)
+.github/scripts/merge_leagues.py  -  v6 (Nov 29 2026)
+
+v6: ligi 5 hazirukwi tena kimya. Awali, safu ya pro_tier/real_odds ikikosekana kwenye predictions_new5.csv, ligi 5 ziliruka bila ujumbe.
+    Sasa safu hizo zinajazwa (pro_tier kutoka lite_class, real_odds tupu), safu muhimu zikikosekana onyo linataja ipi, log inaonyesha safu na idadi ya ligi 5
+    kutoka Kaggle, na mstari wa mwisho "MUHTASARI ligi 5: ..." unaonyesha kila kitu mara moja.
+
+v5 (Nov 27 2026)
 
 v5 (HATUA F2): SHERIA YA USHAHIDI kwa masoko yenye base rate ya juu (over 0.5, base >= 90%): soko linaonyeshwa tu kama picks zake zinashinda
     angalau pointi 1 (THIN_LIFT) juu ya base rate ya ligi hiyo kwenye gates. Faida ya chini ya hapo ni 'kelele' (mf. E2 over 0.5: 93.1% dhidi ya 92.5%).
@@ -328,6 +334,9 @@ def main():
     n5 = read_csv_safe(os.path.join(KOUT, 'predictions_new5.csv'))
     if n5 is None:
         log("   predictions_new5.csv haipo kwenye output ya Kaggle - ligi 5 hazitaongezwa leo.")
+    else:
+        lg5_counts = n5['league'].value_counts().to_dict() if 'league' in n5.columns else 'HAKUNA safu ya league'
+        log(f"   predictions_new5.csv: safu {len(n5)} | safu: {list(n5.columns)} | ligi: {lg5_counts}")
     base_cols = [c for c in PRED_COLS if c in pred.columns]
     if len(base_cols) < len(PRED_COLS):
         warn(f"predictions.csv haina safu zote zinazotarajiwa ({set(PRED_COLS) - set(base_cols)}) - merge_leagues imerukwa.")
@@ -356,8 +365,16 @@ def main():
 
     # 3. ligi 5 mpya
     n_added = 0
-    if n5 is not None and len(n5) and all(c in n5.columns for c in PRED_COLS):
+    need5 = ['HomeTeam', 'AwayTeam', 'match_date', 'market', 'probability_%', 'league']
+    miss5 = [c for c in need5 if n5 is not None and c not in n5.columns]
+    if n5 is not None and len(n5) and miss5:
+        warn(f"predictions_new5.csv haina safu muhimu {miss5} - ligi 5 HAZIKUONGEZWA.")
+    if n5 is not None and len(n5) and not miss5:
         x = n5.copy()
+        if 'real_odds' not in x.columns:
+            x['real_odds'] = np.nan
+        if 'pro_tier' not in x.columns:
+            x['pro_tier'] = ''
         cls = x['lite_class'] if 'lite_class' in x.columns else pd.Series('OTHER', index=x.index)
         x['pro_tier'] = ['PRO_STRONG' if str(c) == 'STRONG' else 'PRO_MEDIUM' for c in cls]
         x = x[PRED_COLS + ['league']]
@@ -372,23 +389,4 @@ def main():
                 x = x[[not t for t in thin_m]]
         n_added = len(x)
         pred = pd.concat([pred[PRED_COLS + ['league']], x], ignore_index=True)
-        log(f"   ligi 5: safu {n_added} zimeongezwa ({x[['HomeTeam', 'AwayTeam', 'match_date']].drop_duplicates().shape[0]} mechi): "
-            f"{x['league'].value_counts().to_dict()}")
-    pred = pred[PRED_COLS + ['league']]
-    pred.to_csv(os.path.join(DATA, 'predictions.csv'), index=False)
-
-    # 4. value_bets.csv
-    vb = read_csv_safe(os.path.join(DATA, 'value_bets.csv'))
-    if vb is not None and len(vb) and 'market' in vb.columns:
-        vb['league'] = [league_of(h, a, mp) for h, a in zip(vb['HomeTeam'], vb['AwayTeam'])]
-        vb, rmv = apply_gates(vb, allowed, 'value_bets')
-        vb.to_csv(os.path.join(DATA, 'value_bets.csv'), index=False)
-        log(f"   value_bets.csv: safu {rmv} zimeondolewa, safu {len(vb)} zimebaki")
-    elif vb is not None and 'league' not in vb.columns:
-        vb['league'] = ''
-        vb.to_csv(os.path.join(DATA, 'value_bets.csv'), index=False)
-
-    # 5. combos.csv: ondoa combos zenye mguu uliofichwa
-    cb = read_csv_safe(os.path.join(DATA, 'combos.csv'))
-    if cb is not None and len(cb) and 'legs' in cb.columns and allowed is not None:
-        leg_re = re.c
+        log(f"   ligi 5: safu {n_added} zimeongezwa ({x[['HomeTeam', 
