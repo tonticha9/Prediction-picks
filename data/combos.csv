@@ -1,5 +1,5 @@
 target_odds,n_legs,legs,combined_odds,combined_prob_%
-2,2,Telstar vs Groningen: dc_12 @1.28 + Ein Frankfurt vs Werder Bremen: dc_12 @1.25,1.6,78.2
-3,3,Levante vs Racing Santander: dc_1x @1.33 + Telstar vs Groningen: dc_12 @1.28 + Bournemouth vs Brighton: dc_1x @1.44,2.45,59.8
-5,6,Rb Leipzig vs Mainz: dc_1x @1.18 + Telstar vs Groningen: dc_12 @1.28 + Rizespor vs Kasimpasa: dc_12 @1.28 + Levante vs Racing Santander: dc_1x @1.33 + Elversberg vs Stuttgart: dc_x2 @1.28 + Union Berlin vs Hamburg: dc_12 @1.28,4.21,38.6
-7,6,Frosinone vs Parma: dc_12 @1.18 + Goztep vs Trabzonspor: dc_x2 @1.36 + Millwall vs Burnley: dc_1x @1.33 + St Truiden vs Genk: dc_1x @1.44 + Bournemouth vs Brighton: dc_1x @1.44 + Arsenal vs Man City: dc_12 @1.28,5.67,28.3
+2,2,Dortmund vs Leverkusen: dc_12 @1.22 + Olympiakos vs Aek: dc_12 @1.33,1.62,77.0
+3,4,Olympiakos vs Aek: dc_12 @1.33 + Auxerre vs Marseille: dc_12 @1.28 + Lyon vs Monaco: dc_1x @1.36 + Milan vs Parma: dc_1x @1.06,2.45,55.8
+5,6,Brighton vs Newcastle: dc_12 @1.18 + Barcelona vs Ath Madrid: dc_12 @1.17 + Villarreal vs Sociedad: dc_12 @1.22 + Ofi Crete vs Iraklis: dc_12 @1.33 + Lyon vs Monaco: dc_1x @1.36 + Olympiakos vs Aek: dc_12 @1.33,4.05,37.0
+7,6,St Truiden vs Genk: dc_1x @1.44 + Getafe vs Valencia: dc_x2 @1.57 + Swansea vs Cardiff: dc_1x @1.36 + Olympiakos vs Aek: dc_12 @1.33 + Strasbourg vs Lorient: dc_12 @1.30 + Ajax vs Utrecht: dc_1x @1.06,5.64,26.6
