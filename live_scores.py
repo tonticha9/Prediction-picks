@@ -1,5 +1,5 @@
 """
-live_scores.py: plugin (v2, Dec 1 2026) - HATUA K: matokeo ya LIVE kwenye Dashboard, Zijazo na Value Bets.
+live_scores.py: plugin (v3, Dec 1 2026) - HATUA K: matokeo ya LIVE kwenye Dashboard, Zijazo na Value Bets.
 
 Mechi ikianza, kando ya jina la mechi (na juu ya "Other Picks", na kila safu ya Value Bets) inatokea alama nyekundu,
 mf. "LIVE 1-0 · 56'" (au "HT 0-0"), na inasasishwa kila dakika hadi mechi iishe ("FT 2-1").
@@ -15,6 +15,8 @@ Render env: LIVE_SCORES_OFF=1 inazima plugin hii kabisa. Kosa lolote halivunji u
 v2: (1) jina la mechi sasa linasomwa hata ligi tag (NEW · League One) ikiwa ndani ya kichwa; (2) tarehe ya kuanza inasomwa kwa muundo wa
     '01 Dec 2026 · 22:00 EAT'; (3) majina mafupi ya ligi 5 ('Peterboro' = 'Peterborough United') yanalingana kwa mwanzo wa jina;
     (4) ukurasa wa uchunguzi /admin/live-debug (admin tu).
+v3: 'requests' haipo kwenye requirements.txt ya Render (ilisababisha kosa 500 na alama kutoonekana); sasa inatumia urllib (Python yenyewe).
+    Ukurasa wa debug hauvunjiki tena: kosa lolote linaonyeshwa kwenye ukurasa wenyewe.
 """
 import difflib
 import json
@@ -123,6 +125,16 @@ def match_pairs(pairs, live_list):
     return res
 
 
+def _http_json(url, params, timeout):
+    """GET + JSON kwa maktaba ya Python yenyewe (urllib): app ya Render haina 'requests'."""
+    import urllib.parse
+    import urllib.request
+    req = urllib.request.Request(url + '?' + urllib.parse.urlencode(params),
+                                 headers={'User-Agent': 'Mozilla/5.0 (compatible; BraitonPicks/1.0)', 'Accept': 'application/json'})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode('utf-8'))
+
+
 def fetch_live(ns, requests_mod=None):
     """Orodha ya live (imehifadhiwa sekunde TTL). Inaita API mara moja tu hata watu wengi wakiomba."""
     ttl = _env_i('LIVE_SCORES_TTL', 60)
@@ -148,14 +160,15 @@ def fetch_live(ns, requests_mod=None):
         if not key:
             _CACHE['t'] = now
             return _CACHE['list'], False
-        rq = requests_mod
-        if rq is None:
-            import requests as rq
         _CACHE['calls'] += 1
         try:
-            r = rq.get(BASE_URL, params={'met': 'Livescore', 'APIkey': key, 'timezone': TZ}, timeout=12)
-            r.raise_for_status()
-            data = r.json()
+            params = {'met': 'Livescore', 'APIkey': key, 'timezone': TZ}
+            if requests_mod is not None:      # kwa majaribio tu
+                r = requests_mod.get(BASE_URL, params=params, timeout=12)
+                r.raise_for_status()
+                data = r.json()
+            else:
+                data = _http_json(BASE_URL, params, 12)
             res = data.get('result') if isinstance(data, dict) else None
             _CACHE.update(err='', at=datetime.utcnow().strftime('%H:%M:%S'),
                           raw_n=len(res) if isinstance(res, list) else 0,
@@ -279,6 +292,15 @@ def register(app, admin_only, app_ns):
     @app.route('/admin/live-debug')
     @admin_only
     def admin_live_debug():
+        try:
+            return _live_debug_html()
+        except Exception:
+            import traceback
+            from html import escape
+            return ('<pre style="white-space:pre-wrap;font-size:12px">live-debug imeshindwa:\n%s</pre>'
+                    % escape(_redact(traceback.format_exc())))
+
+    def _live_debug_html():
         from html import escape
         force = request.args.get('refresh') == '1'
         if force:
@@ -309,18 +331,4 @@ def register(app, admin_only, app_ns):
             'sawa' if ok else '<span style="color:#c0392b">imeshindwa</span>', _CACHE.get('at') or '-',
             _CACHE.get('calls', 0), _env_i('LIVE_SCORES_MAX_CALLS', 1200),
             _CACHE.get('raw_n', 0), len(live_list), escape(_CACHE.get('err') or '-'),
-            ''.join(rows) or '<tr><td colspan="3">Hakuna mechi live wala zilizoisha sasa hivi kwenye API.</td></tr>', raw)
-        return html
-
-    @app.after_request
-    def lsx_inject(resp):
-        try:
-            if (request.method == 'GET' and request.path in PAGES and resp.status_code == 200
-                    and resp.mimetype == 'text/html'):
-                body = resp.get_data(as_text=True)
-                if SCRIPT_MARK not in body and '</body>' in body:
-                    i = body.rfind('</body>')
-                    resp.set_data(body[:i] + JS + body[i:])
-        except Exception:
-            pass
-        return resp
+            ''.join(rows) or '<tr><td colspan="3">Hakuna mechi live wala zilizoisha sasa hivi kwenye API.</td>
