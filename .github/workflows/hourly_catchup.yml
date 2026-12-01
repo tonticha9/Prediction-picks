@@ -7,7 +7,8 @@
 # v8 (Nov 1 2026): 'six' imeongezwa kwenye pip install (kaggle CLI ilishindwa bila hiyo).
 # v9 (Nov 24 2026): hatua mpya ya kusettle picks za ligi 5 mpya (settle_new5.py); saa za mechi za ligi 5.
 # v10 (Nov 25 2026): hatua mpya ya kuandika picks za ligi 5 kwenye database (ingest_new5.py) KABLA ya settle, ili History ziione.
-# v11 (Dec 1 2026): Kaggle 403 - sasa inatumia KAGGLE_USERNAME + KAGGLE_KEY (kaggle.json) kama nightly, si KAGGLE_API_TOKEN.
+# v11 (Dec 1 2026): Kaggle 403 - inatumia KAGGLE_USERNAME + KAGGLE_KEY (kaggle.json) kama nightly.
+# v12 (Dec 1 2026): hatua mpya fix_stale_pending.py (mechi zilizoahirishwa zihamishiwe tarehe halisi; zilizoachwa zipewe VOID).
 
 name: Hourly Catchup
 
@@ -70,6 +71,14 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python .github/scripts/sync_match_results.py
+
+      - name: Rekebisha PENDING zilizokwama (ahirisho / mechi zilizoachwa)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          FIX_DRY_RUN: '0'
+        run: python .github/scripts/fix_stale_pending.py
 
       - name: Rekodi picks za ligi 5 mpya kwenye database (History)
         if: ${{ !cancelled() }}
