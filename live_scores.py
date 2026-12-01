@@ -331,4 +331,18 @@ def register(app, admin_only, app_ns):
             'sawa' if ok else '<span style="color:#c0392b">imeshindwa</span>', _CACHE.get('at') or '-',
             _CACHE.get('calls', 0), _env_i('LIVE_SCORES_MAX_CALLS', 1200),
             _CACHE.get('raw_n', 0), len(live_list), escape(_CACHE.get('err') or '-'),
-            ''.join(rows) or '<tr><td colspan="3">Hakuna mechi live wala zilizoisha sasa hivi kwenye API.</td>
+            ''.join(rows) or '<tr><td colspan="3">Hakuna mechi live wala zilizoisha sasa hivi kwenye API.</td></tr>', raw)
+        return html
+
+    @app.after_request
+    def lsx_inject(resp):
+        try:
+            if (request.method == 'GET' and request.path in PAGES and resp.status_code == 200
+                    and resp.mimetype == 'text/html'):
+                body = resp.get_data(as_text=True)
+                if SCRIPT_MARK not in body and '</body>' in body:
+                    i = body.rfind('</body>')
+                    resp.set_data(body[:i] + JS + body[i:])
+        except Exception:
+            pass
+        return resp
