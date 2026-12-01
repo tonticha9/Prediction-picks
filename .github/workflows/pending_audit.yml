@@ -1,0 +1,46 @@
+# .github/workflows/pending_audit.yml
+# Uchunguzi wa mara moja (Dec 1 2026): kwa nini picks za PENDING hazipati matokeo.
+# Haibadilishi chochote. Endesha kwa mkono: Actions > Pending Audit > Run workflow.
+
+name: Pending Audit
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install kaggle requests six
+          pip install -r requirements.txt
+
+      - name: Configure Kaggle credentials
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          mkdir -p ~/.kaggle
+          printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > ~/.kaggle/kaggle.json
+          chmod 600 ~/.kaggle/kaggle.json
+
+      - name: Pakua dataset
+        run: |
+          mkdir -p kaggle_dataset
+          kaggle datasets download -d tonticha/historical-complete-no-gap -p kaggle_dataset --unzip -o
+
+      - name: Chunguza PENDING
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python .github/scripts/pending_audit.py
