@@ -7,6 +7,7 @@
 # v8 (Nov 1 2026): 'six' imeongezwa kwenye pip install (kaggle CLI ilishindwa bila hiyo).
 # v9 (Nov 24 2026): hatua mpya ya kusettle picks za ligi 5 mpya (settle_new5.py); saa za mechi za ligi 5.
 # v10 (Nov 25 2026): hatua mpya ya kuandika picks za ligi 5 kwenye database (ingest_new5.py) KABLA ya settle, ili History ziione.
+# v11 (Dec 1 2026): Kaggle 403 - sasa inatumia KAGGLE_USERNAME + KAGGLE_KEY (kaggle.json) kama nightly, si KAGGLE_API_TOKEN.
 
 name: Hourly Catchup
 
@@ -40,20 +41,23 @@ jobs:
 
       - name: Configure Kaggle credentials
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: |
-          if [ -z "$KAGGLE_API_TOKEN" ]; then
-            echo "❌ Secret KAGGLE_API_TOKEN haipo au ni tupu"
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
+            echo "❌ Secrets KAGGLE_USERNAME au KAGGLE_KEY hazipo au ni tupu"
             exit 1
           fi
           mkdir -p ~/.kaggle
-          printf '%s' "$KAGGLE_API_TOKEN" > ~/.kaggle/access_token
-          chmod 600 ~/.kaggle/access_token
-          echo "✅ Tokeni ya Kaggle imehifadhiwa"
+          rm -f ~/.kaggle/access_token
+          printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > ~/.kaggle/kaggle.json
+          chmod 600 ~/.kaggle/kaggle.json
+          echo "✅ Kaggle credentials (kaggle.json) zimehifadhiwa"
 
       - name: Fetch recent results, update dataset, settle PENDING
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           ALLSPORTSAPI_KEY: ${{ secrets.ALLSPORTSAPI_KEY }}
           KAGGLE_DATASET_SLUG: tonticha/historical-complete-no-gap
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
