@@ -1,6 +1,7 @@
 # .github/workflows/quality_weekly.yml
 # Kila Jumapili: inahesabu upya base rate halisi za masoko (miezi 12) kwa app.
 # Hakuna Kaggle notebook: inasoma dataset ya historia tu.
+# v2 (Dec 1 2026): inatumia KAGGLE_USERNAME + KAGGLE_KEY (kaggle.json) kama nightly.
 
 name: Quality Weekly
 
@@ -34,19 +35,22 @@ jobs:
 
       - name: Configure Kaggle credentials
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: |
-          if [ -z "$KAGGLE_API_TOKEN" ]; then
-            echo "❌ Secret KAGGLE_API_TOKEN haipo au ni tupu"
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
+            echo "❌ Secrets KAGGLE_USERNAME au KAGGLE_KEY hazipo au ni tupu"
             exit 1
           fi
           mkdir -p ~/.kaggle
-          printf '%s' "$KAGGLE_API_TOKEN" > ~/.kaggle/access_token
-          chmod 600 ~/.kaggle/access_token
+          rm -f ~/.kaggle/access_token
+          printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > ~/.kaggle/kaggle.json
+          chmod 600 ~/.kaggle/kaggle.json
 
       - name: Update base rates
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           KAGGLE_DATASET_SLUG: tonticha/historical-complete-no-gap
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           APP_URL: ${{ secrets.APP_URL }}
