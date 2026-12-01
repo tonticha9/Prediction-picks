@@ -1,0 +1,69 @@
+# .github/workflows/kaggle_diag.yml
+# Uchunguzi wa mara moja (Dec 1 2026): kwa nini Kaggle inakataa (403) dataset
+# tonticha/historical-complete-no-gap. Haibadilishi chochote, inajaribu tu.
+# Endesha kwa mkono: Actions > Kaggle Diag > Run workflow.
+
+name: Kaggle Diag
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DS: tonticha/historical-complete-no-gap
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      TOK: ${{ secrets.KAGGLE_API_TOKEN }}
+
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install kaggle (mpya na ya zamani)
+        run: |
+          pip install kaggle six
+          python -m venv /tmp/old
+          /tmp/old/bin/pip install kaggle==1.6.17 six
+          echo "Toleo jipya: $(kaggle --version)"
+          echo "Toleo la zamani: $(/tmp/old/bin/kaggle --version)"
+
+      - name: "Jaribio A: toleo jipya + kaggle.json (username/key)"
+        continue-on-error: true
+        run: |
+          export KAGGLE_CONFIG_DIR=/tmp/cfgA
+          mkdir -p "$KAGGLE_CONFIG_DIR"
+          printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > "$KAGGLE_CONFIG_DIR/kaggle.json"
+          chmod 600 "$KAGGLE_CONFIG_DIR/kaggle.json"
+          unset KAGGLE_USERNAME KAGGLE_KEY
+          kaggle datasets files "$DS" 2>&1 | head -15
+
+      - name: "Jaribio B: toleo jipya + KAGGLE_API_TOKEN"
+        continue-on-error: true
+        run: |
+          export KAGGLE_CONFIG_DIR=/tmp/cfgB
+          mkdir -p "$KAGGLE_CONFIG_DIR"
+          unset KAGGLE_USERNAME KAGGLE_KEY
+          if [ -z "$TOK" ]; then echo "Secret KAGGLE_API_TOKEN haipo"; exit 1; fi
+          KAGGLE_API_TOKEN="$TOK" kaggle datasets files "$DS" 2>&1 | head -15
+
+      - name: "Jaribio C: toleo la zamani 1.6.17 + kaggle.json"
+        continue-on-error: true
+        run: |
+          export KAGGLE_CONFIG_DIR=/tmp/cfgC
+          mkdir -p "$KAGGLE_CONFIG_DIR"
+          printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > "$KAGGLE_CONFIG_DIR/kaggle.json"
+          chmod 600 "$KAGGLE_CONFIG_DIR/kaggle.json"
+          unset KAGGLE_USERNAME KAGGLE_KEY
+          /tmp/old/bin/kaggle datasets files "$DS" 2>&1 | head -15
+
+      - name: "Jaribio D: dataset zako (toleo la zamani)"
+        continue-on-error: true
+        run: |
+          export KAGGLE_CONFIG_DIR=/tmp/cfgC
+          unset KAGGLE_USERNAME KAGGLE_KEY
+          /tmp/old/bin/kaggle datasets list --mine 2>&1 | head -15
