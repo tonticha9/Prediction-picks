@@ -1,6 +1,2 @@
 target_odds,n_legs,legs,combined_odds,combined_prob_%
-2,2,Wolves vs Southampton: dc_12 @1.25 + Olympiakos vs Aek: dc_12 @1.33,1.66,80.5
-3,3,Kalamata vs Levadeiakos: dc_x2 @1.53 + Marseille vs Nice: dc_12 @1.28 + Wolves vs Southampton: dc_12 @1.25,2.45,59.3
-5,6,For Sittard vs Zwolle: dc_12 @1.28 + Olympiakos vs Aek: dc_12 @1.33 + Cagliari vs Milan: dc_12 @1.25 + Marseille vs Nice: dc_12 @1.28 + Union Berlin vs Hamburg: dc_12 @1.28 + Heerenveen vs Cambuur: dc_1x @1.18,4.11,39.9
-7,6,Middlesbrough vs Derby: dc_12 @1.14 + Olympiakos vs Aek: dc_12 @1.33 + Kalamata vs Levadeiakos: dc_x2 @1.53 + Genoa vs Torino: dc_x2 @1.62 + Hull vs Nott'M Forest: dc_x2 @1.25 + Elversberg vs Stuttgart: dc_12 @1.22,5.73,31.3
-10,6,Bolton vs Blackburn: dc_1x @1.50 + Ofi Crete vs Iraklis: dc_12 @1.30 + Telstar vs Groningen: dc_12 @1.28 + Bristol City vs Swansea: dc_12 @1.33 + Kalamata vs Levadeiakos: dc_x2 @1.53 + Sp Braga vs Arouca: home_win @1.58,8.02,16.6
+3,4,Rennes vs Monaco: dc_1x @1.50 + Aek vs Volos Nfc: dc_1x @1.02 + Heerenveen vs Cambuur: dc_1x @1.18 + Olympiakos vs Aek: dc_12 @1.33,2.4,56.2

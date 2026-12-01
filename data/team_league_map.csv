@@ -7,8 +7,8 @@ Dordrecht,N1
 Penafiel,P1
 Evian Thonon Gaillard,F1
 Cordoba,SP1
-Balikesirspor,T1
 Erciyesspor,T1
+Balikesirspor,T1
 Cesena,I1
 Panthrakikos,G1
 Kallonis,G1
@@ -20,34 +20,34 @@ Mersin Idman Yurdu,T1
 Eskisehirspor,T1
 Veria,G1
 Ingolstadt,D1
-Bastia,F1
 Nancy,F1
-Inverness C,SC0
 Sp Gijon,SP1
+Inverness C,SC0
+Bastia,F1
 Palermo,I1
 Pescara,I1
 Gaziantepspor,T1
 Adanaspor,T1
 Platanias,G1
 Kerkyra,G1
-Burton,E1
 Roda,N1
-Osmanlispor,T1
+Burton,E1
 Karabukspor,T1
+Osmanlispor,T1
 Lokeren,B1
 Graafschap,N1
-Feirense,P1
 Nurnberg,D1
+Feirense,P1
 Hannover,D1
-Caen,F1
 Guingamp,F1
+Caen,F1
 Chievo,I1
 Akhisar Belediyespor,T1
 Bursaspor,T1
 Amiens,F1
 Fortuna Dusseldorf,D1
-Panionios,G1
 Xanthi,G1
+Panionios,G1
 Aves,P1
 Setubal,P1
 Brescia,I1
@@ -57,29 +57,29 @@ Wycombe,E1
 Denizlispor,T1
 Hamilton,SC0
 Vvv Venlo,N1
-Eibar,SP1
-Crotone,I1
 Huesca,SP1
+Crotone,I1
+Eibar,SP1
 Nimes,F1
-Dijon,F1
 Benevento,I1
+Dijon,F1
 Peterboro,E1
 Barnsley,E1
-Bielefeld,D1
-Greuther Furth,D1
 Belenenses,P1
+Greuther Furth,D1
+Bielefeld,D1
 Apollon,G1
-Bordeaux,F1
-Altay,T1
 Yeni Malatyaspor,T1
+Altay,T1
+Bordeaux,F1
 Seraing,B1
 Oostende,B1
-Wigan,E1
-Reading,E1
 Blackpool,E1
+Reading,E1
+Wigan,E1
 Ionikos,G1
-Hertha,D1
 Pacos Ferreira,P1
+Hertha,D1
 Fc Emmen,N1
 Ajaccio,F1
 Spezia,I1
@@ -94,35 +94,35 @@ Rwd Molenbeek,B1
 Darmstadt,D1
 Portimonense,P1
 Chaves,P1
-Clermont,F1
 Vitesse,N1
+Clermont,F1
 Granada,SP1
 Almeria,SP1
 Salernitana,I1
 Cadiz,SP1
+Ankaragucu,T1
 Pendikspor,T1
 Istanbulspor,T1
-Ankaragucu,T1
 Plymouth,E1
 Luton,E1
-Farense,P1
-Bochum,D1
 Montpellier,F1
+Bochum,D1
 Reims,F1
-Boavista,P1
+Farense,P1
 Holstein Kiel,D1
+Boavista,P1
 Almere City,N1
 Athens Kallithea,G1
 Ross County,SC0
-Lamia,G1
 Waalwijk,N1
+Lamia,G1
 Leganes,SP1
 Valladolid,SP1
 Las Palmas,SP1
 Empoli,I1
 Ad. Demirspor,T1
-Sivasspor,T1
 Hatayspor,T1
+Sivasspor,T1
 Bodrum FK,T1
 Vizela,P1
 Patro Eisden,B1
@@ -130,252 +130,252 @@ RFC Liege,B1
 Sheffield Weds,E1
 Oxford Utd,E1
 Leicester,E1
-Arbroath,SC0
 Nantes,F1
+Arbroath,SC0
 Beerschot Va,B1
-Rodez,F1
 Red Star,F1
+Rodez,F1
 Dunfermline,SC0
-Tondela,P1
-AVS,P1
-Karagumruk,T1
 St. Pauli,D1
+AVS,P1
+Tondela,P1
+Karagumruk,T1
 Heidenheim,D1
-Kayserispor,T1
 Nac Breda,N1
 Metz,F1
+Volendam,N1
+Kayserispor,T1
 Antalyaspor,T1
 Livingston,SC0
 Heracles,N1
-Volendam,N1
-Panserraikos,G1
 Larisa,G1
+Panserraikos,G1
 Wolfsburg,D1
 Pisa,I1
 Oviedo,SP1
-Dender,B1
 Girona,SP1
 Mallorca,SP1
+Dender,B1
 Verona,I1
 Cremonese,I1
 Partick,SC0
 Torreense,P1
 St Etienne,F1
-Famalicao,P1
-Casa Pia,P1
-Benfica,P1
-Sp Braga,P1
-Espanol,SP1
-Lecce,I1
-Cagliari,I1
-Galatasaray,T1
-Besiktas,T1
-Goztep,T1
-Milan,I1
-Getafe,SP1
-Trabzonspor,T1
-Atalanta,I1
-Maritimo,P1
-Konyaspor,T1
 Southampton,E1
-Rizespor,T1
-Brest,F1
-Nott'M Forest,E0
-Willem Ii,N1
-Werder Bremen,D1
-Kortrijk,B1
-Groningen,N1
-Venezia,I1
-Oud-Heverlee Leuven,B1
-Levante,SP1
-Bologna,I1
-Racing Santander,SP1
-Chelsea,E0
-Paris FC,F1
-Kasimpasa,T1
-Middlesbrough,E1
 Nacional,P1
-Alanyaspor,T1
 M'Gladbach,D1
-Waregem,B1
+Paris FC,F1
+Chelsea,E0
+Racing Santander,SP1
+Middlesbrough,E1
+Kortrijk,B1
+Kasimpasa,T1
+Konyaspor,T1
+Bologna,I1
+Willem Ii,N1
+Maritimo,P1
+Werder Bremen,D1
+Brest,F1
+Venezia,I1
+Groningen,N1
+Alanyaspor,T1
+Rizespor,T1
+Oud-Heverlee Leuven,B1
+Nott'M Forest,E0
+Levante,SP1
+Hibernian,SC0
+Schalke 04,D1
 Falkirk,SC0
-Kilmarnock,SC0
-Bayern Munich,D1
-Burnley,E1
-Telstar,N1
-Vallecano,SP1
-Bristol City,E1
-Estrela,P1
-Stoke,E1
-Alaves,SP1
-Bolton,E1
-Aston Villa,E0
-Brentford,E0
-Ath Madrid,SP1
-Wolves,E1
-Genclerbirligi,T1
-Elversberg,D1
-Norwich,E1
-Watford,E1
-Union Berlin,D1
-Coventry,E0
-Portsmouth,E1
-Parma,I1
-Sheffield United,E1
-Dundee,SC0
-Waasland-Beveren,B1
+Ath Bilbao,SP1
+Panetolikos,G1
 St Johnstone,SC0
-Asteras Tripolis,G1
-Lille,F1
-Amedspor,T1
-Lens,F1
+Strasbourg,F1
 Rio Ave,P1
 Alverca,P1
-Ath Bilbao,SP1
 Mechelen,B1
+Troyes,F1
+Waregem,B1
+RAAL La Louviere,B1
 Go Ahead Eagles,N1
 Genoa,I1
 Lazio,I1
-Strasbourg,F1
-Troyes,F1
+Lille,F1
+Lorient,F1
+Bayern Munich,D1
+Waasland-Beveren,B1
+Asteras Tripolis,G1
+Bolton,E1
+Aston Villa,E0
+Brentford,E0
+Watford,E1
+Ath Madrid,SP1
+Wolves,E1
+Genclerbirligi,T1
+Alaves,SP1
+Lens,F1
+Bristol City,E1
+Elversberg,D1
 Ein Frankfurt,D1
-Sparta Rotterdam,N1
-Charlton,E1
-Hibernian,SC0
-RAAL La Louviere,B1
-Schalke 04,D1
 Santa Clara,P1
 Kalamata,G1
+Sparta Rotterdam,N1
+Dundee,SC0
+Amedspor,T1
+Vallecano,SP1
+Telstar,N1
+Fc Koln,D1
+West Brom,E1
+Angers,F1
+Real Madrid,SP1
+Samsunspor,T1
+Lincoln,E1
+Elche,SP1
+Derby,E1
+Man United,E0
+Ipswich,E0
+Birmingham,E1
 Paderborn,D1
-Motherwell,SC0
+Hamburg,D1
+Preston,E1
+Betis,SP1
 Blackburn,E1
-Cambuur,N1
+Excelsior,N1
+Millwall,E1
+St Mirren,SC0
+Leeds,E0
+Qpr,E1
 Stuttgart,D1
-Nice,F1
-Le Havre,F1
+Wrexham,E1
+Moreirense,P1
+Kifisia,G1
+Le Mans,F1
 Torino,I1
 Inter,I1
 Psv Eindhoven,N1
 Westerlo,B1
 Lommel SK,B1
+Nice,F1
 Cercle Brugge,B1
 Academica,P1
 Arouca,P1
-Angers,F1
-Gaziantep,T1
-Le Mans,F1
-Volos Nfc,G1
-Qpr,E1
+Le Havre,F1
 Dundee United,SC0
-Frosinone,I1
-Leeds,E0
-Mainz,D1
-Derby,E1
-Preston,E1
-Fc Koln,D1
-Samsunspor,T1
-Lincoln,E1
-Elche,SP1
-Man United,E0
-Ipswich,E0
-Birmingham,E1
-Real Madrid,SP1
-West Ham,E1
-Guimaraes,P1
-West Brom,E1
-Betis,SP1
-Excelsior,N1
-Millwall,E1
-Hamburg,D1
-St Mirren,SC0
-Wrexham,E1
+Iraklis,G1
+Malaga,SP1
+Rangers,SC0
+Paris Sg,F1
 Charleroi,B1
 Aberdeen,SC0
-Rangers,SC0
-Malaga,SP1
-Iraklis,G1
-Moreirense,P1
-Paris Sg,F1
-Kifisia,G1
-Lorient,F1
-Panetolikos,G1
-Barcelona,SP1
-Villarreal,SP1
-Bournemouth,E0
-Marseille,F1
-Gent,B1
-Panathinaikos,G1
-Olympiakos,G1
-Napoli,I1
-Fiorentina,I1
-Club Brugge,B1
-Heerenveen,N1
-Az Alkmaar,N1
-Monza,I1
-Twente,N1
-Paok,G1
-Genk,B1
-Buyuksehyr,T1
-Erzurum Bb,T1
-Osasuna,SP1
-Levadeiakos,G1
-Rb Leipzig,D1
-Anderlecht,B1
-Ajax,N1
-Juventus,I1
-Monaco,F1
+Volos Nfc,G1
+Gaziantep,T1
+Cambuur,N1
+Motherwell,SC0
+Charlton,E1
+Frosinone,I1
+Mainz,D1
+Norwich,E1
+Stoke,E1
+Union Berlin,D1
+Estrela,P1
+Parma,I1
+Guimaraes,P1
+Sheffield United,E1
+Coventry,E0
+Kilmarnock,SC0
+Burnley,E1
+West Ham,E1
+Portsmouth,E1
 Hull,E0
-Celtic,SC0
-Estoril,P1
 Rennes,F1
-Tottenham,E0
-Liverpool,E0
-Newcastle,E0
-Man City,E0
+Ajax,N1
+Kocaelispor,T1
 Cardiff,E1
 Utrecht,N1
+Man City,E0
 Augsburg,D1
-Sevilla,SP1
-Kocaelispor,T1
-Porto,P1
-Dortmund,D1
-La Coruna,SP1
-Celta,SP1
-Fulham,E0
-Auxerre,F1
-St. Gilloise,B1
-Atromitos,G1
-Aris,G1
-Eyupspor,T1
-Udinese,I1
-Standard,B1
-Sassuolo,I1
-For Sittard,N1
-Zwolle,N1
-Roma,I1
-Nijmegen,N1
-Aek,G1
-St Truiden,B1
-Fenerbahce,T1
+Monaco,F1
+Tottenham,E0
+Newcastle,E0
+Estoril,P1
+Anderlecht,B1
+Rb Leipzig,D1
+Villarreal,SP1
+Bournemouth,E0
+Gent,B1
+Fiorentina,I1
+Olympiakos,G1
+Monza,I1
+Erzurum Bb,T1
+Napoli,I1
+Barcelona,SP1
+Juventus,I1
+Az Alkmaar,N1
+Twente,N1
+Club Brugge,B1
+Paok,G1
+Buyuksehyr,T1
+Panathinaikos,G1
+Celtic,SC0
 Leverkusen,D1
-Gil Vicente,P1
+Sevilla,SP1
+Levadeiakos,G1
+Heerenveen,N1
+Liverpool,E0
+Sp Lisbon,P1
+Marseille,F1
+Hearts,SC0
+Everton,E0
+Dortmund,D1
+Sociedad,SP1
 Ofi Crete,G1
 Freiburg,D1
 Antwerp,B1
-Feyenoord,N1
 Como,I1
 Lyon,F1
+Atromitos,G1
 Crystal Palace,E0
-Hearts,SC0
-Toulouse,F1
-Sociedad,SP1
-Sunderland,E0
-Everton,E0
-Brighton,E0
-Arsenal,E0
-Swansea,E1
-Den Haag,N1
-Hoffenheim,D1
-Valencia,SP1
+Feyenoord,N1
 Corum,T1
-Sp Lisbon,P1
+Brighton,E0
+Den Haag,N1
+Swansea,E1
+Arsenal,E0
+Hoffenheim,D1
+Gil Vicente,P1
+Sunderland,E0
+Toulouse,F1
+Eyupspor,T1
+Aek,G1
+Standard,B1
+Osasuna,SP1
+Auxerre,F1
+St Truiden,B1
+Porto,P1
+Valencia,SP1
+Celta,SP1
+Genk,B1
+St. Gilloise,B1
+Fulham,E0
+Aris,G1
+Roma,I1
+Fenerbahce,T1
+Sassuolo,I1
+La Coruna,SP1
+Zwolle,N1
+For Sittard,N1
+Nijmegen,N1
+Udinese,I1
+Atalanta,I1
+Milan,I1
+Galatasaray,T1
+Sp Braga,P1
+Getafe,SP1
+Goztep,T1
+Benfica,P1
+Lecce,I1
+Cagliari,I1
+Espanol,SP1
+Besiktas,T1
+Casa Pia,P1
+Famalicao,P1
+Trabzonspor,T1
