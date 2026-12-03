@@ -20,10 +20,18 @@ kikomo cha zamani cha dakika 80. Sasa:
 
 v3 (Oct 18 2026): inaripoti hali ya kivuli cha v8 (predictions_v8.csv + v8_health.json)
 kwenye muhtasari wa run. HIARI kabisa - ikikosekana, hakuna kinachovunjika.
+
+v4 (Dec 3 2026): usiku wa Dec 2 notebook ilikaa QUEUED dakika 85 (haikuanza kamwe), kisha Kaggle ikaiweka CANCEL_ACKNOWLEDGED, na script
+ikaendelea kusubiri dakika 63 zaidi bila maana hadi kikomo. Sasa:
+  - inasoma hali halisi (QUEUED / RUNNING / COMPLETE / ERROR / CANCEL_*) na kuhesabu kila hali iliyoonekana (inaonyeshwa kwenye muhtasari),
+  - onyo wazi Kaggle ikikaa QUEUED zaidi ya dakika 20 ("foleni ya Kaggle, si kosa la code"),
+  - hali ya CANCEL_* ikionekana: inasukuma notebook MARA MOJA tena (kwa muda wa kutosha ukibaki), kisha inapuuza hali ya zamani ya cancel kwa dakika 5,
+  - ikifutwa tena (au muda hautoshi): inamaliza mapema na ujumbe maalum badala ya kusubiri hadi dakika 150.
 """
 import os
 import sys
 import time
+import re
 import subprocess
 import json
 
@@ -32,9 +40,15 @@ if not KAGGLE_SLUG:
     print("❌ KAGGLE_SLUG haijawekwa (env variable)")
     sys.exit(1)
 
-MAX_WAIT_MINUTES = 150         # Kikomo cha juu cha kusubiri Kaggle imalize
+MAX_WAIT_MINUTES = float(os.environ.get('NIGHTLY_MAX_WAIT_MIN', 150))   # Kikomo cha juu cha kusubiri Kaggle imalize
 SLOW_WARN_MINUTES = 45         # Onyo likipita muda huu (kawaida ni dakika 19-22)
-POLL_INTERVAL_SECONDS = 90     # Angalia hali kila dakika 1.5 (tahadhari, si haraka mno)
+POLL_INTERVAL_SECONDS = float(os.environ.get('NIGHTLY_POLL_SEC', 90))    # Angalia hali kila dakika 1.5 (tahadhari, si haraka mno)
+QUEUE_WARN_MINUTES = 20        # Kaggle ikikaa QUEUED muda huu: onyo wazi (foleni ya Kaggle)
+CANCEL_STATES = ('CANCEL_REQUESTED', 'CANCEL_ACKNOWLEDGED', 'CANCELLED', 'CANCELED')
+MAX_PUSHES = 2                 # push ya kwanza + marudio MOJA tu kama Kaggle ikifuta run
+MIN_RETRY_REMAINING_MIN = float(os.environ.get('NIGHTLY_MIN_RETRY_MIN', 35))   # dakika zinazohitajika ili kujaribu tena
+RETRY_PAUSE_SECONDS = float(os.environ.get('NIGHTLY_RETRY_PAUSE_SEC', 60))
+CANCEL_GRACE_SECONDS = float(os.environ.get('NIGHTLY_CANCEL_GRACE_SEC', 300))  # puuza cancel ya zamani baada ya push mpya
 MAX_RETRIES_PER_CALL = 4
 
 
@@ -68,6 +82,12 @@ def run_kaggle_cmd(args, allow_fail=False):
         return None
     print(f"❌ Imeshindwa baada ya majaribio {MAX_RETRIES_PER_CALL}: {last_err}")
     sys.exit(1)
+
+
+def kernel_state(output):
+    """'... has status "KernelWorkerStatus.QUEUED"' -> 'QUEUED' ('' kama haijulikani)."""
+    m = re.search(r'KernelWorkerStatus\.([A-Za-z_]+)', output or '')
+    return m.group(1).upper() if m else ''
 
 
 def report_v8_shadow():
@@ -108,10 +128,15 @@ def main():
     run_kaggle_cmd(['kernels', 'push', '-p', 'kaggle_kernel'])
 
     # HATUA 3: Subiri ikamilike (polling ya taratibu)
-    print(f"⏳ Kusubiri Kaggle imalize (upeo: dakika {MAX_WAIT_MINUTES})...")
+    print(f"⏳ Kusubiri Kaggle imalize (upeo: dakika {MAX_WAIT_MINUTES:g})...")
     start = time.time()
     status = None
     slow_warned = False
+    queue_warned = False
+    pushes = 1
+    ignore_cancel_until = 0.0
+    queued_since = None
+    states_seen = {}
     while time.time() - start < MAX_WAIT_MINUTES * 60:
         time.sleep(POLL_INTERVAL_SECONDS)
         elapsed_min = int((time.time() - start) // 60)
@@ -126,6 +151,8 @@ def main():
             print("   (Hali haikupatikana mzunguko huu, naendelea kusubiri...)")
             continue
         print(f"   [{elapsed_min} dakika] Hali: {output.strip()}")
+        state = kernel_state(output)
+        states_seen[state or '?'] = states_seen.get(state or '?', 0) + 1
         if 'complete' in output.lower():
             status = 'complete'
             break
@@ -133,7 +160,44 @@ def main():
             status = 'error'
             break
 
+        if state == 'QUEUED':
+            if queued_since is None:
+                queued_since = time.time()
+            q_min = int((time.time() - queued_since) // 60)
+            if q_min >= QUEUE_WARN_MINUTES and not queue_warned:
+                queue_warned = True
+                print(f"::warning::Kaggle imekaa kwenye foleni (QUEUED) dakika {q_min} na notebook haijaanza kuendesha. "
+                      f"Hili ni tatizo la foleni/uwezo wa Kaggle, si kosa la code.")
+        else:
+            queued_since = None
+
+        if (state in CANCEL_STATES or 'cancel' in output.lower()) and time.time() >= ignore_cancel_until:
+            remaining = MAX_WAIT_MINUTES - (time.time() - start) / 60.0
+            if pushes < MAX_PUSHES and remaining >= MIN_RETRY_REMAINING_MIN:
+                print(f"::warning::Kaggle ilifuta run ({state or 'CANCEL'}). Najaribu kusukuma notebook tena mara moja "
+                      f"(dakika {remaining:.0f} zimebaki).")
+                time.sleep(RETRY_PAUSE_SECONDS)
+                pushed = run_kaggle_cmd(['kernels', 'push', '-p', 'kaggle_kernel'], allow_fail=True)
+                if pushed is not None:
+                    pushes += 1
+                    ignore_cancel_until = time.time() + CANCEL_GRACE_SECONDS
+                    queued_since = None
+                    queue_warned = False
+                    continue
+                print("⚠️ Push ya marudio imeshindwa.")
+            status = 'cancelled'
+            break
+
     total_min = int((time.time() - start) // 60)
+    seen_txt = ", ".join(f"{k}x{v}" for k, v in states_seen.items()) or "hakuna"
+    write_summary(f"- Hali zilizoonekana (idadi ya ukaguzi): {seen_txt}; push: {pushes}")
+
+    if status == 'cancelled':
+        write_summary(f"### Nightly: Kaggle ILIFUTA run (CANCEL) baada ya dakika {total_min}; push {pushes}")
+        print(f"❌ Kaggle ilifuta run (CANCEL) na marudio hayakusaidia au muda haukutosha. Hali zilizoonekana: {seen_txt}.")
+        print("   Hii si kosa la code. Fungua Kaggle > notebook > 'Active Events' / 'Sessions': ikiwa kuna session iliyokwama,")
+        print("   bonyeza 'Stop session', kisha endesha workflow 'Nightly Predictions Update' kwa mkono (Run workflow).")
+        sys.exit(1)
 
     if status == 'error':
         write_summary(f"### Nightly: Kaggle ILISHINDWA baada ya dakika {total_min}")
@@ -173,12 +237,12 @@ def main():
             print("   Nenda kaggle.com moja kwa moja kuona 'Version History' ya notebook.")
         sys.exit(1)
     if status != 'complete':
-        write_summary(f"### Nightly: muda umeisha (dakika {MAX_WAIT_MINUTES}) - Kaggle bado inaendesha")
-        print(f"❌ Muda umeisha (dakika {MAX_WAIT_MINUTES}) bila kukamilika. Kaggle bado inaendesha - angalia baadaye.")
+        write_summary(f"### Nightly: muda umeisha (dakika {MAX_WAIT_MINUTES:g}) - Kaggle bado inaendesha")
+        print(f"❌ Muda umeisha (dakika {MAX_WAIT_MINUTES:g}) bila kukamilika. Hali zilizoonekana: {seen_txt}. Angalia Kaggle baadaye.")
         sys.exit(1)
 
     print(f"✅ Kaggle imemaliza kuendesha! (dakika {total_min})")
-    write_summary(f"### Nightly: Kaggle ilichukua **{total_min} dakika** (kikomo {MAX_WAIT_MINUTES}, kawaida 19-22)")
+    write_summary(f"### Nightly: Kaggle ilichukua **{total_min} dakika** (kikomo {MAX_WAIT_MINUTES:g}, kawaida 19-22)")
 
     # HATUA 4: Pakua matokeo (FAILI ZOTE mara moja - hakuna '-f' flag kwa amri hii)
     os.makedirs('kaggle_output', exist_ok=True)
