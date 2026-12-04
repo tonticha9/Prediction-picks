@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-03 08:03 UTC",
- "archive_files_v6": 37,
- "archive_files_v8": 37,
- "matches_with_results": 605,
- "rows_evaluated": 16244,
+ "generated": "2026-12-04 15:15 UTC",
+ "archive_files_v6": 38,
+ "archive_files_v8": 38,
+ "matches_with_results": 606,
+ "rows_evaluated": 16278,
  "markets_total": 52,
  "markets_tested": 36,
  "v8_better": 2,
@@ -11,5 +11,5 @@
  "same": 34,
  "mean_diff_ll": -0.0018,
  "first_match": "2026-10-18",
- "last_match": "2026-12-02"
+ "last_match": "2026-12-03"
 }
