@@ -1,22 +1,19 @@
 """
-live_model.py: HATUA L3 (Dec 2026) - model ya LIVE prediction, imejengwa juu ya mfumo wa pre-match.
+live_model.py v2 (Dec 5 2026, HATUA 4A) - model ya LIVE prediction, imejengwa juu ya mfumo wa pre-match.
 Faili la kawaida la Python (hakuna Flask/DB/numpy): inatumika na ukurasa wa Live Prediction (L4) na kujifunza kiotomatiki (L5).
 
 Wazo kuu:
-  1. PRE-MATCH ndiyo msingi: kutoka kwa probability za pre-match za mechi (goals over/under, team goals, BTTS, 1X2, DC) tunapata
-     "kasi ya magoli" ya kila timu kwa mechi nzima (lh, la) kwa Poisson (fit_prior).
-  2. Muda: magoli hayasambai sawa; kipindi cha 1 = 45% ya magoli, cha 2 = 55%, na kasi inaongezeka kuelekea mwisho wa kila kipindi.
-     Kwa dakika ya sasa tunajua sehemu ya magoli iliyobaki.
-  3. Hali ya mechi (live): matokeo (anayeongoza hupunguza kasi kidogo, anayefungwa huongeza), kadi nyekundu (mwenye 10 hupungua, mpinzani huongezeka),
-     na SHINIKIZO LA MASHAMBULIZI kutoka statistics za API (shots on/off, corners, dangerous attacks / attacks) dhidi ya kinachotarajiwa hadi dakika hiyo.
-  4. Kutoka kwa kasi iliyobaki (Poisson huru kwa kila timu) tunahesabu masoko yote: goals over/under, team goals, BTTS NDIYO/HAPANA, 1X2, DC,
-     goli linalofuata, goli ndani ya dakika 10, kipindi cha 1 na cha 2 (goals, BTTS, matokeo), corners na yellow cards zilizobaki.
-  5. Vigezo vyote viko kwenye PARAMS na kuna usahihishaji wa hiari kwa kila soko (calib, logit a*x+b): L5 itajifunza kutoka data ya live_snapshot
-     (L2) na kuviweka bila wewe kugusa chochote. Bila data hiyo, vigezo ni vya kawaida vya soka (si vilivyofunzwa kwa data yetu).
-Ukweli muhimu: hatuna bado data ya kutosha ya live ya kupima ubora; vigezo vya mwanzo vinatokana na maarifa ya jumla ya soka.
+  1. PRE-MATCH ndiyo msingi: probability za pre-match -> kasi ya magoli ya kila timu (lh, la) kwa Poisson (fit_prior).
+  2. Muda: kipindi cha 1 = 45% ya magoli, cha 2 = 55%, kasi inaongezeka kuelekea mwisho wa kila kipindi.
+  3. Hali ya mechi: matokeo (athari inaongezeka mwishoni mwa mechi), kadi nyekundu, KUJIREKEBISHA kwa magoli yaliyoonekana,
+     shinikizo la mashambulizi (jumla) na MOMENTUM (dakika za karibuni).
+  4. Masoko yote yanahesabiwa kutoka kasi iliyobaki (Poisson huru kwa kila timu).
+  5. Vigezo vyote viko kwenye PARAMS; calib ya hiari kwa kila soko (logit a*x+b), pia kwa kipindi cha mechi: 'soko@e' (0-29), 'soko@m' (30-59), 'soko@l' (60+).
+Ukweli muhimu: vigezo vya mwanzo ni makadirio ya jumla ya soka; L5 itavifunza kutoka data ya live_snapshot.
 """
 import math
 import re
+import threading
 
 PARAMS = {
     'share_1h': 0.45,          # sehemu ya magoli ya mechi inayofungwa kipindi cha 1
@@ -33,6 +30,15 @@ PARAMS = {
     'threat_warm': 25.0,       # dakika za kuamini shinikizo kikamilifu
     'prior_lh': 1.45, 'prior_la': 1.15, 'prior_w': 0.15,   # kupunguza makadirio ya pre-match yasiyo na uhakika
     'corner_a': 6.0, 'yellow_a': 3.0,
+    # --- v2 (4A) ---
+    'bayes_k': 6.0,            # uzito wa makadirio ya pre-match dhidi ya magoli yaliyoonekana (kubwa = inaamini pre-match zaidi)
+    'bayes_lo': 0.65, 'bayes_hi': 1.60,   # mipaka ya marekebisho ya nguvu ya timu ndani ya mechi
+    'late_start': 60.0,        # dakika ambayo athari za matokeo zinaanza kuongezeka
+    'late_boost': 0.60,        # hadi +60% ya athari ya matokeo ifikapo dakika 90
+    'fav_trail': 0.50,         # timu kubwa ikifungwa inashambulia zaidi
+    'mom_beta': 0.12,          # uzito wa momentum (shinikizo la dakika za karibuni)
+    'mom_window': 15.0,        # dirisha la momentum (dakika)
+    'mom_min': 6.0,            # dakika za chini za historia ili momentum itumike
 }
 NMAX = 13
 
@@ -240,7 +246,7 @@ def state_from_event(ev):
         elif 'yellow' in kind:
             yel[side] += 1
     sh, sa = parse_stats(ev)
-    return {'minute': minute, 'stop': stop, 'at_ht': at_ht, 'gh': gh, 'ga': ga, 'ht': ht,
+    return {'key': str(ev.get('event_key') or ''), 'minute': minute, 'stop': stop, 'at_ht': at_ht, 'gh': gh, 'ga': ga, 'ht': ht,
             'reds_h': reds['h'], 'reds_a': reds['a'], 'yel_h': yel['h'], 'yel_a': yel['a'], 'stats_h': sh, 'stats_a': sa}
 
 
@@ -318,25 +324,68 @@ def _threat(s):
     return t
 
 
+_HIST = {}
+_HIST_LOCK = threading.Lock()
+
+
+def _recent_threat(key, minute, th, ta, window, min_span):
+    """Weka (dakika, threat) ya mechi kwenye kumbukumbu na urudishe (dth, dta, span) ya dirisha la karibuni, au None."""
+    if not key or th is None or ta is None:
+        return None
+    with _HIST_LOCK:
+        if len(_HIST) > 400:
+            _HIST.clear()
+        h = _HIST.setdefault(key, [])
+        if not h or minute > h[-1][0]:
+            h.append((minute, th, ta))
+            del h[:-60]
+        elif minute < h[-1][0]:
+            del h[:]                      # dakika imerudi nyuma (data mpya): anza upya
+            h.append((minute, th, ta))
+        base = None
+        for p in h:                       # nukta ya zamani zaidi iliyo ndani ya dirisha
+            if p[0] >= minute - window:
+                base = p
+                break
+        if base is None or base[0] >= minute:
+            return None
+        span = minute - base[0]
+        if span < min_span:
+            return None
+        return max(0.0, th - base[1]), max(0.0, ta - base[2]), span
+
+
 def multipliers(st, lh, la, elapsed, params=None):
     """-> (mh, ma, info): vizidisho vya kasi iliyobaki kwa nyumbani/ugenini."""
     P = _p(params)
     mh = ma = 1.0
+    minute = st['minute']
+    late = 1.0 + P['late_boost'] * _clip((minute - P['late_start']) / max(1.0, 90.0 - P['late_start']), 0.0, 1.0)
+    rel = (lh - la) / max(1e-9, lh + la)             # >0 = nyumbani ana nguvu zaidi
     d = st['gh'] - st['ga']
     n = min(abs(d), 2)
-    if d > 0:
-        mh *= 1.0 - P['lead_dn'] * n
-        ma *= 1.0 + P['trail_up'] * n
-    elif d < 0:
-        ma *= 1.0 - P['lead_dn'] * n
-        mh *= 1.0 + P['trail_up'] * n
+    if d > 0:        # nyumbani anaongoza, ugenini anafungwa
+        mh *= max(0.5, 1.0 - P['lead_dn'] * n * late)
+        ma *= 1.0 + P['trail_up'] * n * late * (1.0 + P['fav_trail'] * max(0.0, -rel))
+    elif d < 0:      # ugenini anaongoza, nyumbani anafungwa
+        ma *= max(0.5, 1.0 - P['lead_dn'] * n * late)
+        mh *= 1.0 + P['trail_up'] * n * late * (1.0 + P['fav_trail'] * max(0.0, rel))
     rh, ra = min(st['reds_h'], 3), min(st['reds_a'], 3)
     mh *= (P['red_own'] ** rh) * (P['red_opp'] ** ra)
     ma *= (P['red_own'] ** ra) * (P['red_opp'] ** rh)
+    # --- kujirekebisha: magoli yaliyoonekana dhidi ya yaliyotarajiwa hadi sasa (Gamma-Poisson)
+    bh = ba = 1.0
+    if elapsed > 0.03:
+        k = max(0.5, P['bayes_k'])
+        bh = _clip((k + st['gh']) / (k + lh * elapsed), P['bayes_lo'], P['bayes_hi'])
+        ba = _clip((k + st['ga']) / (k + la * elapsed), P['bayes_lo'], P['bayes_hi'])
+        mh *= bh
+        ma *= ba
     used = False
+    mom_used = False
     th, ta = _threat(st['stats_h']), _threat(st['stats_a'])
     if th is not None and ta is not None and elapsed > 0.03:
-        w = _clip(st['minute'] / P['threat_warm'], 0.0, 1.0)
+        w = _clip(minute / P['threat_warm'], 0.0, 1.0)
         for side in ('h', 'a'):
             t = th if side == 'h' else ta
             e = P['threat_k'] * (lh if side == 'h' else la) * elapsed
@@ -347,7 +396,18 @@ def multipliers(st, lh, la, elapsed, params=None):
             else:
                 ma *= f
         used = True
-    return mh, ma, {'threat_used': used, 'threat_h': th, 'threat_a': ta}
+        # --- momentum: nani anashambulia zaidi dakika za karibuni (dhidi ya kinachotarajiwa)
+        rt = _recent_threat(st.get('key'), minute, th, ta, P['mom_window'], P['mom_min'])
+        if rt is not None and (rt[0] + rt[1]) > 0.5:
+            share = (rt[0] + 0.5) / (rt[0] + rt[1] + 1.0)
+            base = lh / max(1e-9, lh + la)
+            x = _clip(math.log(share / (1.0 - share)) - math.log(base / (1.0 - base)), -1.5, 1.5)
+            wt = min(1.0, (rt[0] + rt[1]) / 3.0)
+            f = math.exp(P['mom_beta'] * wt * x)
+            mh *= f
+            ma /= f
+            mom_used = True
+    return mh, ma, {'threat_used': used, 'threat_h': th, 'threat_a': ta, 'mom_used': mom_used, 'bayes_h': bh, 'bayes_a': ba, 'late': late}
 
 
 # ----------------------------------------------------------------
@@ -479,10 +539,12 @@ def live_probs(priors, state, params=None, calib=None):
         mk, fm = _count_market('yellows', ly, f1 + f2, elapsed, obs_y, P['yellow_a'])
         out.update(mk)
         cinfo['yellows_final_mean'] = fm
-    # --- usahihishaji (L5) + mipaka
+    # --- usahihishaji (L5) kwa soko na kwa kipindi cha mechi + mipaka
     if calib:
+        mn = state['minute']
+        band = 'e' if mn < 30 else ('m' if mn < 60 else 'l')
         for k in list(out):
-            c = calib.get(k)
+            c = calib.get(k + '@' + band) or calib.get(k)
             if c:
                 try:
                     pr = _clip(out[k], 1e-6, 1 - 1e-6)
