@@ -26,6 +26,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Ukaguzi wa faili (toleo na script)
+        run: |
+          echo "Tawi: ${GITHUB_REF_NAME}  | Toleo: $(git log -1 --oneline)"
+          echo "--- faili za .github/scripts zinazoanza na live:"
+          ls -la .github/scripts | grep -i live || echo "HAKUNA faili la live_* kwenye toleo hili"
+          test -f .github/scripts/live_learn.py || { echo "::error::live_learn.py haipo kwenye tawi '${GITHUB_REF_NAME}'. Iweke kwenye tawi hili, au chagua tawi lenye faili kwenye 'Use workflow from'."; exit 1; }
+          test -f live_model.py || { echo "::error::live_model.py haipo kwenye root ya tawi '${GITHUB_REF_NAME}'."; exit 1; }
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
