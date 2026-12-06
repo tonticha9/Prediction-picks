@@ -1,5 +1,5 @@
 """
-live_model.py v2 (Dec 5 2026, HATUA 4A) - model ya LIVE prediction, imejengwa juu ya mfumo wa pre-match.
+live_model.py v3 (Dec 5 2026, HATUA 4A+4E): model ya LIVE prediction, imejengwa juu ya mfumo wa pre-match.
 Faili la kawaida la Python (hakuna Flask/DB/numpy): inatumika na ukurasa wa Live Prediction (L4) na kujifunza kiotomatiki (L5).
 
 Wazo kuu:
@@ -9,6 +9,7 @@ Wazo kuu:
      shinikizo la mashambulizi (jumla) na MOMENTUM (dakika za karibuni).
   4. Masoko yote yanahesabiwa kutoka kasi iliyobaki (Poisson huru kwa kila timu).
   5. Vigezo vyote viko kwenye PARAMS; calib ya hiari kwa kila soko (logit a*x+b), pia kwa kipindi cha mechi: 'soko@e' (0-29), 'soko@m' (30-59), 'soko@l' (60+).
+  6. v3: hesabu ya kadi/corners kutoka vyanzo vyote (cards + statistics); ulinzi wa mantiki (_coherent) kwa masoko yote baada ya calibration.
 Ukweli muhimu: vigezo vya mwanzo ni makadirio ya jumla ya soka; L5 itavifunza kutoka data ya live_snapshot.
 """
 import math
@@ -246,8 +247,17 @@ def state_from_event(ev):
         elif 'yellow' in kind:
             yel[side] += 1
     sh, sa = parse_stats(ev)
+    # v3: orodha ya 'cards' mara nyingi haijakamilika; takwimu (statistics) zikiwa na hesabu kubwa zaidi, tunaitumia (chukua kikubwa)
+    have_ys = ('yellow' in sh) and ('yellow' in sa)
+    yel_known = bool(have_ys or yel['h'] or yel['a'] or minute <= 20)
+    for side, st_ in (('h', sh), ('a', sa)):
+        if 'yellow' in st_:
+            yel[side] = max(yel[side], int(st_['yellow']))
+        if 'red' in st_:
+            reds[side] = max(reds[side], int(st_['red']))
     return {'key': str(ev.get('event_key') or ''), 'minute': minute, 'stop': stop, 'at_ht': at_ht, 'gh': gh, 'ga': ga, 'ht': ht,
-            'reds_h': reds['h'], 'reds_a': reds['a'], 'yel_h': yel['h'], 'yel_a': yel['a'], 'stats_h': sh, 'stats_a': sa}
+            'reds_h': reds['h'], 'reds_a': reds['a'], 'yel_h': yel['h'], 'yel_a': yel['a'], 'yel_known': yel_known,
+            'stats_h': sh, 'stats_a': sa}
 
 
 # ----------------------------------------------------------------
@@ -483,13 +493,82 @@ def _count_market(prefix, lam_total, frem, fel, obs, a, lines_around=2):
     final_mean = obs + rem
     base = int(round(final_mean))
     out = {}
-    for x in range(base - lines_around, base + lines_around + 1):
+    first = int(obs)                       # mstari wa kwanza = hesabu ya sasa + 0.5 (mfano 8 -> Over/Under 8.5)
+    last = min(base + lines_around, first + 7)
+    for x in range(first, max(first, last) + 1):
         line = x + 0.5
-        if line <= obs:
-            continue
-        need = int(line + 0.5) - int(obs)
+        need = x + 1 - int(obs)
         out['%s_over_%s' % (prefix, line)] = max(0.0, 1.0 - sum(pm[:need]))
     return out, final_mean
+
+
+_OU_RE = re.compile(r'^(.*)_(over|under)_(\d+\.\d)$')
+
+
+def _is_derived(k):
+    """Soko linalotokana na jingine (under, btts_no, dc_*): halisahihishwi lenyewe."""
+    return ('_under_' in k) or k.endswith('btts_no') or ('dc_' in k and k.split('dc_')[0] in ('', '1h_', '2h_'))
+
+
+def _coherent(out):
+    """Hakikisha masoko yote yanakubaliana kimantiki (hata baada ya calibration):
+    over+under=1, 1X2 inajumlisha 1, DC kutoka 1X2, over inashuka kadri mstari unavyopanda, BTTS <= timu zote zifunge,
+    jumla >= timu, goli linalofuata linajumlisha 1."""
+    o = dict(out)
+    fam = {}
+    for k in o:
+        m = _OU_RE.match(k)
+        if m and m.group(2) == 'over':
+            fam.setdefault(m.group(1), []).append((float(m.group(3)), k))
+
+    def _mono():     # over inashuka kadri mstari unavyopanda: inua mistari ya chini hadi kiwango cha ya juu (haivunji mipaka ya mantiki)
+        for f, rows in fam.items():
+            rows.sort(reverse=True)
+            top = 0.0
+            for _line, k in rows:
+                o[k] = max(o[k], top)
+                top = o[k]
+
+    def _bounds():   # BTTS <= timu zote zifunge; jumla >= timu; over1.5 >= BTTS (kila kipindi: '', '1h_', '2h_')
+        for pre in ('', '1h_', '2h_'):
+            hk, ak, by = pre + 'home_goals_over_0.5', pre + 'away_goals_over_0.5', pre + 'btts_yes'
+            tk5, tk15 = pre + 'goals_over_0.5', pre + 'goals_over_1.5'
+            if hk in o and ak in o and by in o:
+                o[by] = min(o[by], o[hk], o[ak])
+            if tk5 in o and hk in o and ak in o:
+                o[tk5] = max(o[tk5], o[hk], o[ak])
+            if tk15 in o and by in o:
+                o[tk15] = max(o[tk15], o[by])
+    _bounds()
+    _mono()
+    _bounds()
+    _mono()
+    # under / no = 1 - over / yes
+    for k in list(o):
+        m = _OU_RE.match(k)
+        if m and m.group(2) == 'over':
+            o['%s_under_%s' % (m.group(1), m.group(3))] = 1.0 - o[k]
+        elif k.endswith('btts_yes'):
+            o[k.replace('btts_yes', 'btts_no')] = 1.0 - o[k]
+    # 1X2 inajumlisha 1; DC kutoka 1X2
+    for pre in ('', '1h_', '2h_'):
+        ks = (pre + 'home_win', pre + 'draw', pre + 'away_win')
+        if all(k in o for k in ks):
+            tot = sum(o[k] for k in ks)
+            if tot > 1e-12:
+                for k in ks:
+                    o[k] = o[k] / tot
+            o[pre + 'dc_1x'] = o[ks[0]] + o[ks[1]]
+            o[pre + 'dc_x2'] = o[ks[2]] + o[ks[1]]
+            o[pre + 'dc_12'] = o[ks[0]] + o[ks[2]]
+    # goli linalofuata
+    ng = ('next_goal_home', 'next_goal_away', 'no_more_goals')
+    if all(k in o for k in ng):
+        tot = sum(o[k] for k in ng)
+        if tot > 1e-12:
+            for k in ng:
+                o[k] = o[k] / tot
+    return o
 
 
 def live_probs(priors, state, params=None, calib=None):
@@ -534,16 +613,18 @@ def live_probs(priors, state, params=None, calib=None):
         out.update(mk)
         cinfo['corners_final_mean'] = fm
     ly = _fit_count_line(priors or {}, 'yellows', YELLOW_LINES, 0.8, 9.0)
-    if ly is not None:
+    if ly is not None and state.get('yel_known', True):
         obs_y = state['yel_h'] + state['yel_a']
         mk, fm = _count_market('yellows', ly, f1 + f2, elapsed, obs_y, P['yellow_a'])
         out.update(mk)
         cinfo['yellows_final_mean'] = fm
-    # --- usahihishaji (L5) kwa soko na kwa kipindi cha mechi + mipaka
+    # --- usahihishaji (L5): soko 'kuu' tu, lisiloamuliwa tayari; visivyo-kuu vinatokana na vikuu (angalia _coherent)
     if calib:
         mn = state['minute']
         band = 'e' if mn < 30 else ('m' if mn < 60 else 'l')
         for k in list(out):
+            if _is_derived(k) or out[k] >= 0.9999 or out[k] <= 0.0001:
+                continue
             c = calib.get(k + '@' + band) or calib.get(k)
             if c:
                 try:
@@ -552,6 +633,7 @@ def live_probs(priors, state, params=None, calib=None):
                     out[k] = 1.0 / (1.0 + math.exp(-z))
                 except Exception:
                     pass
+    out = _coherent(out)
     out = {k: _clip(v, 0.0, 1.0) for k, v in out.items()}
     info = {'lh_prior': lh, 'la_prior': la, 'prior': pinfo, 'rem_frac': f1 + f2, 'elapsed_frac': elapsed,
             'mult_home': mh, 'mult_away': ma, 'exp_rem_home': (f1 + f2) * lh * mh, 'exp_rem_away': (f1 + f2) * la * ma}
