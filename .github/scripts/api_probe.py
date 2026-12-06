@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-.github/scripts/api_probe.py  (HATUA 5 - jaribio dogo, SOMA TU: haiandiki chochote popote)
+.github/scripts/api_probe.py  v2 (HATUA 5a - jaribio dogo, SOMA TU: haiandiki chochote popote; v2 inaonyesha jibu ghafi la API)
 
 Swali moja: je, AllSportsAPI inarudisha dakika za MAGOLI na KADI kwa mechi ZILIZOISHA (Fixtures)?
 Kama ndiyo, tunaweza kuijaza historia ya maelfu ya mechi ili live model ijifunze athari za matokeo/kadi/muda.
@@ -29,18 +29,23 @@ def redact(s):
 
 
 def get_fixtures(lid, d_from, d_to):
+    """-> (json au None, HTTP status au maelezo ya kosa)"""
+    last = 'haijulikani'
     for attempt in range(3):
         try:
             r = requests.get(BASE, params={'met': 'Fixtures', 'APIkey': KEY, 'leagueId': lid, 'from': d_from, 'to': d_to}, timeout=40)
+            last = 'HTTP %s' % r.status_code
             if r.status_code < 400:
-                return r.json()
-            print('   HTTP', r.status_code, r.reason)
+                try:
+                    return r.json(), last
+                except ValueError:
+                    return None, last + ' (jibu si JSON): ' + redact(r.text[:200])
             if r.status_code < 500 and r.status_code != 429:
-                break
+                return None, last + ': ' + redact(r.text[:200])
         except Exception as e:
-            print('   kosa:', redact(e))
+            last = 'kosa: ' + redact(e)
         time.sleep(2 * (attempt + 1))
-    return None
+    return None, last
 
 
 def _minute(t):
@@ -97,15 +102,28 @@ def main():
     tot = {}
     sg = sc = None
     for code, lid in LEAGUES.items():
-        data = get_fixtures(lid, str(d_from), str(d_to))
-        if not data:
-            print('%s: hakuna jibu' % code)
+        data, info = get_fixtures(lid, str(d_from), str(d_to))
+        if data is None:
+            print('%s: hakuna jibu (%s)' % (code, info))
             continue
-        res = data.get('result') or []
+        res = data.get('result') if isinstance(data, dict) else None
+        res = res if isinstance(res, list) else []
+        stat = {}
+        for f in res:
+            k = str(f.get('event_status') or '(tupu)') if isinstance(f, dict) else '(si-dict)'
+            stat[k] = stat.get(k, 0) + 1
+        top = dict(sorted(stat.items(), key=lambda kv: -kv[1])[:6])
+        keys = sorted(data.keys()) if isinstance(data, dict) else type(data).__name__
+        print('%s [%s] funguo za juu=%s success=%s | mechi zote=%d | hali za mechi=%s' % (code, info, keys, (data.get('success') if isinstance(data, dict) else '?'), len(res), top))
+        if not res:
+            print('   JIBU LA API (limefichwa key, mwanzo wake): %s' % redact(str(data)[:300]))
+            continue
+        if isinstance(res[0], dict):
+            print('   funguo za mechi ya kwanza:', sorted(res[0].keys())[:40])
         st, g, c = analyse(res)
-        print('%s: mechi zilizoisha %d | zenye magoli %d -> goalscorers zipo %d, zote zina dakika %d, idadi inalingana na alama %d | '
+        print('   mechi zilizoisha %d | zenye magoli %d -> goalscorers zipo %d, zote zina dakika %d, idadi inalingana na alama %d | '
               'kadi zipo %d (dakika %d, nyekundu %d) | statistics %d (corners %d, yellow %d)' % (
-                  code, st['finished'], st['goal_matches'], st['gs_present'], st['gs_with_minute'], st['gs_count_match'],
+                  st['finished'], st['goal_matches'], st['gs_present'], st['gs_with_minute'], st['gs_count_match'],
                   st['cards_present'], st['cards_with_minute'], st['red_seen'], st['stats_present'], st['stats_corners'], st['stats_yellow']))
         for k, v in st.items():
             tot[k] = tot.get(k, 0) + v
