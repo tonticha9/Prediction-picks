@@ -1,5 +1,5 @@
 """
-live_model.py v3 (Dec 5 2026, HATUA 4A+4E): model ya LIVE prediction, imejengwa juu ya mfumo wa pre-match.
+live_model.py v3.1 (Dec 6 2026, HATUA 4A+4E): model ya LIVE prediction, imejengwa juu ya mfumo wa pre-match.
 Faili la kawaida la Python (hakuna Flask/DB/numpy): inatumika na ukurasa wa Live Prediction (L4) na kujifunza kiotomatiki (L5).
 
 Wazo kuu:
@@ -10,6 +10,7 @@ Wazo kuu:
   4. Masoko yote yanahesabiwa kutoka kasi iliyobaki (Poisson huru kwa kila timu).
   5. Vigezo vyote viko kwenye PARAMS; calib ya hiari kwa kila soko (logit a*x+b), pia kwa kipindi cha mechi: 'soko@e' (0-29), 'soko@m' (30-59), 'soko@l' (60+).
   6. v3: hesabu ya kadi/corners kutoka vyanzo vyote (cards + statistics); ulinzi wa mantiki (_coherent) kwa masoko yote baada ya calibration.
+  7. v3.1: corners/kadi zinaonyeshwa daima; hesabu isiyojulikana inashughulikiwa kwa uwezekano; mwendo wa muda wa corners/kadi unajifunzwa.
 Ukweli muhimu: vigezo vya mwanzo ni makadirio ya jumla ya soka; L5 itavifunza kutoka data ya live_snapshot.
 """
 import math
@@ -40,6 +41,10 @@ PARAMS = {
     'mom_beta': 0.12,          # uzito wa momentum (shinikizo la dakika za karibuni)
     'mom_window': 15.0,        # dirisha la momentum (dakika)
     'mom_min': 6.0,            # dakika za chini za historia ili momentum itumike
+    # --- v3.1: corners/kadi zina mwendo wa muda wao wenyewe (si wa magoli), na hesabu isiyojulikana inashughulikiwa kwa uwezekano ---
+    'cnt_ramp': 1.0,           # mwendo wa corners/kadi ndani ya kipindi (1.0 = sawa kila dakika)
+    'cnt_share_1h': 0.48,      # sehemu ya corners/kadi zinazotokea kipindi cha 1
+    'miss_zero_w': 0.6,        # takwimu zingine zipo lakini hesabu hii haipo: uwezekano kuwa hesabu ni 0
 }
 NMAX = 13
 
@@ -256,7 +261,7 @@ def state_from_event(ev):
         if 'red' in st_:
             reds[side] = max(reds[side], int(st_['red']))
     return {'key': str(ev.get('event_key') or ''), 'minute': minute, 'stop': stop, 'at_ht': at_ht, 'gh': gh, 'ga': ga, 'ht': ht,
-            'reds_h': reds['h'], 'reds_a': reds['a'], 'yel_h': yel['h'], 'yel_a': yel['a'], 'yel_known': yel_known,
+            'reds_h': reds['h'], 'reds_a': reds['a'], 'yel_h': yel['h'], 'yel_a': yel['a'], 'yel_known': yel_known, 'yel_stat': have_ys,
             'stats_h': sh, 'stats_a': sa}
 
 
@@ -483,22 +488,46 @@ def _block(prefix, gh, ga, ph, pa, lines, out, with_result=True, with_btts=True,
         out[prefix + 'dc_1x'], out[prefix + 'dc_x2'], out[prefix + 'dc_12'] = hw + dr, aw + dr, hw + aw
 
 
-def _count_market(prefix, lam_total, frem, fel, obs, a, lines_around=2):
-    """Masoko ya jumla ya hesabu (corners/yellows) kutoka kasi ya pre-match na idadi iliyoonekana hadi sasa."""
+def _obs_dist(lower, known, exp_so_far, other_stats, minute, P):
+    """Hesabu iliyoonekana (corners/kadi): ikijulikana -> [(k, 1.0)]. Isipojulikana, HAIFANYIWI 0 kwa nguvu:
+    tunaipa uwezekano (miss_zero_w kuwa 0 ikiwa takwimu zingine zipo; vinginevyo makadirio ya Poisson ya kinachotarajiwa hadi sasa)."""
+    lower = int(lower)
+    if known:
+        return [(lower, 1.0)]
+    if minute <= 10:
+        w0 = 1.0
+    else:
+        w0 = P['miss_zero_w'] if other_stats else 0.0
+    dist = []
+    if w0 > 0:
+        dist.append((lower, w0))
+    if w0 < 1.0:
+        pe = _pmf(max(0.0, exp_so_far - lower), 25)
+        for e, pr in enumerate(pe):
+            if pr * (1.0 - w0) > 1e-4:
+                dist.append((lower + e, (1.0 - w0) * pr))
+    tot = sum(w for _, w in dist) or 1.0
+    return [(k, w / tot) for k, w in dist]
+
+
+def _count_market(prefix, lam_total, frem, fel, dist, a, lines_around=4):
+    """Masoko ya jumla ya hesabu (corners/yellows): kasi ya pre-match + hesabu iliyoonekana (au mgawanyo wake). Mistari inazunguka makadirio ya mwisho."""
     exp_so_far = lam_total * fel
-    mult = (obs + a) / (exp_so_far + a)
-    mult = _clip(mult, 0.5, 2.0)
-    rem = lam_total * frem * mult
-    pm = _pmf(rem, 40)
-    final_mean = obs + rem
+    parts, final_mean = [], 0.0
+    for k, w in dist:
+        mult = _clip((k + a) / (exp_so_far + a), 0.5, 2.0)
+        rem = lam_total * frem * mult
+        parts.append((k, w, _pmf(rem, 40)))
+        final_mean += w * (k + rem)
     base = int(round(final_mean))
+    first = min(k for k, _w in dist)
     out = {}
-    first = int(obs)                       # mstari wa kwanza = hesabu ya sasa + 0.5 (mfano 8 -> Over/Under 8.5)
-    last = min(base + lines_around, first + 7)
-    for x in range(first, max(first, last) + 1):
-        line = x + 0.5
-        need = x + 1 - int(obs)
-        out['%s_over_%s' % (prefix, line)] = max(0.0, 1.0 - sum(pm[:need]))
+    for x in range(max(first, base - lines_around), base + lines_around + 1):
+        p = 0.0
+        for k, w, pm in parts:
+            need = x + 1 - k
+            p += w * (1.0 if need <= 0 else max(0.0, 1.0 - sum(pm[:need])))
+        out['%s_over_%s' % (prefix, x + 0.5)] = p
     return out, final_mean
 
 
@@ -604,20 +633,30 @@ def live_probs(priors, state, params=None, calib=None):
             if g2h >= 0 and g2a >= 0:
                 h2, a2 = _joint(f2 * lh * mh, f2 * la * ma)
                 _block('2h_', g2h, g2a, h2, a2, (0.5, 1.5, 2.5), out, team_lines=(0.5,))
-    # --- corners na yellow cards
+    # --- corners na yellow cards (mwendo wa muda wao wenyewe; hesabu isiyojulikana = uwezekano, si sifuri ya kulazimishwa)
     cinfo = {}
+    Pc = dict(P)
+    Pc['ramp'], Pc['share_1h'] = P['cnt_ramp'], P['cnt_share_1h']
+    c1, c2, cel = remaining_fractions(state, Pc)
+    sh_, sa_ = state['stats_h'], state['stats_a']
+    other = bool(sh_) or bool(sa_)
     lc = _fit_count_line(priors or {}, 'corners', CORNER_LINES, 3.0, 20.0)
-    if lc is not None and 'corners' in state['stats_h'] and 'corners' in state['stats_a']:
-        obs = int(state['stats_h']['corners'] + state['stats_a']['corners'])
-        mk, fm = _count_market('corners', lc, f1 + f2, elapsed, obs, P['corner_a'])
+    if lc is not None:
+        known_c = ('corners' in sh_) and ('corners' in sa_)
+        obs_c = int(sh_.get('corners', 0) + sa_.get('corners', 0))
+        dist = _obs_dist(obs_c, known_c, lc * cel, other, state['minute'], P)
+        mk, fm = _count_market('corners', lc, c1 + c2, cel, dist, P['corner_a'])
         out.update(mk)
         cinfo['corners_final_mean'] = fm
+        cinfo['corners_known'] = known_c
     ly = _fit_count_line(priors or {}, 'yellows', YELLOW_LINES, 0.8, 9.0)
-    if ly is not None and state.get('yel_known', True):
-        obs_y = state['yel_h'] + state['yel_a']
-        mk, fm = _count_market('yellows', ly, f1 + f2, elapsed, obs_y, P['yellow_a'])
+    if ly is not None:
+        known_y = bool(state.get('yel_stat'))
+        dist = _obs_dist(state['yel_h'] + state['yel_a'], known_y, ly * cel, other, state['minute'], P)
+        mk, fm = _count_market('yellows', ly, c1 + c2, cel, dist, P['yellow_a'])
         out.update(mk)
         cinfo['yellows_final_mean'] = fm
+        cinfo['yellows_known'] = known_y
     # --- usahihishaji (L5): soko 'kuu' tu, lisiloamuliwa tayari; visivyo-kuu vinatokana na vikuu (angalia _coherent)
     if calib:
         mn = state['minute']
