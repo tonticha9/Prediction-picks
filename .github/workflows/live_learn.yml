@@ -26,20 +26,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Tafuta script (inavumilia jina lenye herufi zilizofichwa)
+      - name: Tafuta na safisha jina la script
+        shell: bash
         run: |
           echo "Tawi: ${GITHUB_REF_NAME}  | Toleo: $(git log -1 --oneline)"
-          echo "--- majina halisi (alama \$ = mwisho wa jina; nafasi zilizofichwa zinaonekana):"
-          ls -1 .github/scripts | grep -i live | cat -A || true
-          f=$(find .github/scripts -maxdepth 1 -type f -iname '*live*learn*' | head -n 1)
-          if [ -z "$f" ]; then
-            echo "::error::Faili lenye jina linalofanana na live_learn halipo kwenye .github/scripts (tawi '${GITHUB_REF_NAME}')."
+          echo "--- jina halisi la faili (\n = herufi ya mstari mpya ndani ya jina):"
+          find .github/scripts -maxdepth 1 -type f -iname '*live*learn*' -print0 | od -c | head -8
+          count=0
+          while IFS= read -r -d '' f; do
+            count=$((count+1))
+            if [ "$f" != ".github/scripts/live_learn.py" ]; then
+              echo "Jina si safi; nalibadilisha kuwa .github/scripts/live_learn.py"
+              git mv -f -- "$f" .github/scripts/live_learn.py || mv -f -- "$f" .github/scripts/live_learn.py
+            fi
+          done < <(find .github/scripts -maxdepth 1 -type f -iname '*live*learn*' -print0)
+          if [ "$count" -lt 1 ]; then
+            echo "::error::Hakuna faili linalofanana na live_learn kwenye .github/scripts (tawi '${GITHUB_REF_NAME}')."
             exit 1
           fi
-          cp "$f" /tmp/live_learn_run.py
-          echo "LEARN_SCRIPT=/tmp/live_learn_run.py" >> "$GITHUB_ENV"
-          echo "Script iliyopatikana: [$f]"
+          test -f .github/scripts/live_learn.py || { echo "::error::live_learn.py bado haipatikani baada ya kusafisha jina."; exit 1; }
           test -f live_model.py || { echo "::error::live_model.py haipo kwenye root ya tawi '${GITHUB_REF_NAME}'."; exit 1; }
+          echo "Script iko tayari: .github/scripts/live_learn.py"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -54,12 +61,13 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           TIME_BUDGET_SEC: '1800'
-        run: python "$LEARN_SCRIPT"
+        run: python .github/scripts/live_learn.py
 
       - name: Commit and push (kama kuna mabadiliko)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A -- .github/scripts || true
           for f in data/live_params.json data/live_learn_report.json shadow/live_learn_log.csv; do if [ -f "$f" ]; then git add "$f" || true; fi; done
           git diff --staged --quiet && echo "hakuna mabadiliko" && exit 0
           git commit -m "Live learn $(date -u +'%Y-%m-%d %H:%M UTC')"
