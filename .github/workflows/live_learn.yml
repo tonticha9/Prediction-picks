@@ -1,0 +1,56 @@
+# .github/workflows/live_learn.yml
+# HATUA 4B-4D: LIVE MODEL INAJIFUNZA YENYEWE KILA SIKU.
+# Inasoma live_snapshot kutoka database, inajifunza vigezo + calibration, na kuchapisha data/live_params.json
+# TU kama vipya vinashinda vya sasa kwenye mechi za karibuni (kinga). Data ikiwa haitoshi, hakuna kinachobadilika.
+
+name: Live Learn
+
+on:
+  schedule:
+    - cron: '30 3 * * *'     # 03:30 UTC = 06:30 asubuhi EAT (mechi za jana zimeisha, nightly imeshapita)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-learn
+  cancel-in-progress: false
+
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Learn (live model)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TIME_BUDGET_SEC: '1800'
+        run: python .github/scripts/live_learn.py
+
+      - name: Commit and push (kama kuna mabadiliko)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in data/live_params.json data/live_learn_report.json shadow/live_learn_log.csv; do if [ -f "$f" ]; then git add "$f" || true; fi; done
+          git diff --staged --quiet && echo "hakuna mabadiliko" && exit 0
+          git commit -m "Live learn $(date -u +'%Y-%m-%d %H:%M UTC')"
+          for i in 1 2 3 4 5; do
+            git pull --rebase && git push && exit 0
+            sleep 5
+          done
+          echo "::error::push imeshindwa mara 5"
+          exit 1
