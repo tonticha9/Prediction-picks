@@ -1,0 +1,32 @@
+# .github/workflows/api_probe.yml
+# HATUA 5: jaribio dogo la kusoma tu. Inaangalia kama AllSportsAPI inarudisha dakika za magoli na kadi
+# kwa mechi zilizoisha. Haiandiki kwenye repo wala database. Endesha kwa mkono tu.
+
+name: API Probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Probe (goalscorers na kadi)
+        env:
+          ALLSPORTSAPI_KEY: ${{ secrets.ALLSPORTSAPI_KEY }}
+        run: python .github/scripts/api_probe.py
