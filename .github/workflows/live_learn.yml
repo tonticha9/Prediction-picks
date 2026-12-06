@@ -26,12 +26,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Ukaguzi wa faili (toleo na script)
+      - name: Tafuta script (inavumilia jina lenye herufi zilizofichwa)
         run: |
           echo "Tawi: ${GITHUB_REF_NAME}  | Toleo: $(git log -1 --oneline)"
-          echo "--- faili za .github/scripts zinazoanza na live:"
-          ls -la .github/scripts | grep -i live || echo "HAKUNA faili la live_* kwenye toleo hili"
-          test -f .github/scripts/live_learn.py || { echo "::error::live_learn.py haipo kwenye tawi '${GITHUB_REF_NAME}'. Iweke kwenye tawi hili, au chagua tawi lenye faili kwenye 'Use workflow from'."; exit 1; }
+          echo "--- majina halisi (alama \$ = mwisho wa jina; nafasi zilizofichwa zinaonekana):"
+          ls -1 .github/scripts | grep -i live | cat -A || true
+          f=$(find .github/scripts -maxdepth 1 -type f -iname '*live*learn*' | head -n 1)
+          if [ -z "$f" ]; then
+            echo "::error::Faili lenye jina linalofanana na live_learn halipo kwenye .github/scripts (tawi '${GITHUB_REF_NAME}')."
+            exit 1
+          fi
+          cp "$f" /tmp/live_learn_run.py
+          echo "LEARN_SCRIPT=/tmp/live_learn_run.py" >> "$GITHUB_ENV"
+          echo "Script iliyopatikana: [$f]"
           test -f live_model.py || { echo "::error::live_model.py haipo kwenye root ya tawi '${GITHUB_REF_NAME}'."; exit 1; }
 
       - name: Set up Python
@@ -47,7 +54,7 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           TIME_BUDGET_SEC: '1800'
-        run: python .github/scripts/live_learn.py
+        run: python "$LEARN_SCRIPT"
 
       - name: Commit and push (kama kuna mabadiliko)
         run: |
