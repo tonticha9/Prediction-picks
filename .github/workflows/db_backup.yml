@@ -1,0 +1,52 @@
+# .github/workflows/db_backup.yml
+# HATUA 8: nakala ya kila siku ya live_snapshot na hist_events (data isiyoweza kujengwa upya).
+# SOMA TU kwenye database. Nakala inahifadhiwa kama artifact (siku 90) kwenye run yenyewe.
+# Kimbio cha mkono: hours = 0 inanakili jedwali zima.
+
+name: DB Backup
+
+on:
+  schedule:
+    - cron: '30 21 * * *'     # kila siku 21:30 UTC = 00:30 EAT
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: 'Saa za nyuma (0 = jedwali zima)'
+        default: '36'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install sqlalchemy psycopg2-binary
+
+      - name: Backup
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          HOURS: ${{ inputs.hours || '36' }}
+        run: python .github/scripts/db_backup.py
+
+      - name: Upload backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup
+          path: backup_out
+          retention-days: 90
+          if-no-files-found: error
