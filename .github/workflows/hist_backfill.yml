@@ -11,7 +11,7 @@ on:
         description: 'Siku za nyuma'
         default: '60'
       leagues:
-        description: 'Ligi (mf E0,D1) - acha tupu kwa zote 12'
+        description: 'Ligi (mf E0,D1) - acha tupu kwa zote 17'
         default: 'E0,D1'
       dry_run:
         description: 'true = soma tu, false = andika'
@@ -38,7 +38,9 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          pip install requests
+          pip install -r requirements.txt
 
       - name: Hist backfill
         env:
