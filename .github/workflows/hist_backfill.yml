@@ -1,0 +1,51 @@
+# .github/workflows/hist_backfill.yml
+# HATUA 5b: kujaza jedwali hist_events (dakika za magoli na kadi za mechi zilizoisha). Endesha kwa mkono tu.
+# Huandika kwenye jedwali jipya hist_events pekee. Haigusi live_snapshot.
+
+name: Hist Backfill
+
+on:
+  workflow_dispatch:
+    inputs:
+      days_back:
+        description: 'Siku za nyuma'
+        default: '60'
+      leagues:
+        description: 'Ligi (mf E0,D1) - acha tupu kwa zote 12'
+        default: 'E0,D1'
+      dry_run:
+        description: 'true = soma tu, false = andika'
+        default: 'true'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hist-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Hist backfill
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          APP_URL: ${{ secrets.APP_URL }}
+          REFRESH_SECRET: ${{ secrets.REFRESH_SECRET }}
+          DAYS_BACK: ${{ inputs.days_back }}
+          LEAGUES: ${{ inputs.leagues }}
+          DRY_RUN: ${{ inputs.dry_run == 'true' && '1' || '0' }}
+        run: python .github/scripts/hist_backfill.py
