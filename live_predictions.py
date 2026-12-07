@@ -223,13 +223,14 @@ def _count_rows(mk, pre, title):
     return rows
 
 
-def present(mk, H, A):
+def present(mk, H, A, est=None):
     """-> (groups, top). groups = [{'t','open','rows':[{'t','c':[{'l','p','d'}]}]}]; top = chaguo za juu."""
     g = []
+    est = est or {}
 
-    def add(title, rows, opened=False):
+    def add(title, rows, opened=False, is_est=False):
         if rows:
-            g.append({'t': title, 'open': opened, 'rows': rows})
+            g.append({'t': title, 'open': opened, 'est': bool(is_est), 'rows': rows})
     goals = _ou_rows(mk, '', (0.5, 1.5, 2.5, 3.5, 4.5), 'Goli %s')
     goals += _btts_row(mk, '', 'Zote zifunge (BTTS)')
     add('⚽ Goli', goals, True)
@@ -245,8 +246,8 @@ def present(mk, H, A):
     h2 = (_ou_rows(mk, '2h_', (0.5, 1.5, 2.5), 'Kipindi 2: goli %s') + _btts_row(mk, '2h_', 'Kipindi 2: zote zifunge')
           + _result_rows(mk, '2h_', H, A)[:1] + _team_rows(mk, '2h_', (0.5,), H, A, 'Kipindi 2'))
     add('2️⃣ Kipindi cha 2', h2)
-    add('🚩 Corners (jumla)', _count_rows(mk, 'corners', 'Corners'))
-    add('🟨 Kadi za njano (jumla)', _count_rows(mk, 'yellows', 'Kadi za njano'))
+    add('🚩 Corners (jumla)', _count_rows(mk, 'corners', 'Corners'), False, est.get('corners'))
+    add('🟨 Kadi za njano (jumla)', _count_rows(mk, 'yellows', 'Kadi za njano'), False, est.get('yellows'))
     # chaguo za juu: kiini kimoja chenye probability kubwa kwa kila safu, bado hakijaamuliwa
     cand = []
     for grp in g:
@@ -256,6 +257,34 @@ def present(mk, H, A):
                 cand.append({'t': '%s · %s' % (r['t'], best['l']), 'p': best['p']})
     cand.sort(key=lambda x: -x['p'])
     return g, cand[:6]
+
+
+def _counts(st, inf):
+    """Hesabu ya sasa ya kila soko + makadirio ya mwisho wa mechi (FT).
+    est=True: hesabu si ya uhakika (API haijatuma takwimu), kwa hiyo namba ni makadirio."""
+    rows = []
+    gh, ga = st['gh'], st['ga']
+    fg = gh + ga + inf.get('exp_rem_home', 0.0) + inf.get('exp_rem_away', 0.0)
+    rows.append({'k': 'Goli', 'now': '%d (%d-%d)' % (gh + ga, gh, ga), 'ft': round(fg, 1), 'est': False})
+    sh, sa = st.get('stats_h') or {}, st.get('stats_a') or {}
+    if 'corners_final_mean' in inf:
+        kn = bool(inf.get('corners_known'))
+        ch, ca = int(sh.get('corners', 0)), int(sa.get('corners', 0))
+        rows.append({'k': 'Corners', 'now': ('%d (%d-%d)' % (ch + ca, ch, ca)) if kn else 'haijulikani',
+                     'ft': round(inf['corners_final_mean'], 1), 'est': not kn})
+    if 'yellows_final_mean' in inf:
+        kn = bool(inf.get('yellows_known'))
+        yh, ya = int(st.get('yel_h', 0)), int(st.get('yel_a', 0))
+        if kn:
+            now = '%d (%d-%d)' % (yh + ya, yh, ya)
+        elif yh + ya > 0:
+            now = 'angalau %d' % (yh + ya)
+        else:
+            now = 'haijulikani'
+        rows.append({'k': 'Njano', 'now': now, 'ft': round(inf['yellows_final_mean'], 1), 'est': not kn})
+    rh, ra = int(st.get('reds_h', 0)), int(st.get('reds_a', 0))
+    rows.append({'k': 'Nyekundu', 'now': '%d (%d-%d)' % (rh + ra, rh, ra), 'ft': None, 'est': False})
+    return rows
 
 
 def _minute_label(st):
@@ -282,11 +311,12 @@ def build():
             pr = lm.live_probs(pri, st, params, calib)
             if not pr.get('ok'):
                 continue
-            groups, top = present(pr['markets'], H, A)
             inf = pr['info']
+            est = {'corners': not inf.get('corners_known', False), 'yellows': not inf.get('yellows_known', False)}
+            groups, top = present(pr['markets'], H, A, est)
             out.append({'id': str(ev.get('event_key') or (c['hk'] + '|' + c['ak'])), 'home': H, 'away': A, 'league': str(ev.get('league_name') or ''),
                         'minute': _minute_label(st), 'score': '%d-%d' % (st['gh'], st['ga']), 'src': src, 'quality': inf['prior']['quality'],
-                        'groups': groups, 'top': top,
+                        'groups': groups, 'top': top, 'counts': _counts(st, inf),
                         'note': 'Kasi ya pre-match: %s %.2f, %s %.2f · marekebisho ya sasa: %s x%.2f, %s x%.2f%s' % (
                             H, inf['lh_prior'], A, inf['la_prior'], H, inf['mult_home'], A, inf['mult_away'],
                             ' · shinikizo la mashambulizi limetumika' if inf.get('threat_used') else '')})
@@ -336,12 +366,17 @@ PAGE = """{% extends 'base.html' %}
   .lp-cell.lo .lp-bar{background:rgba(255,255,255,.12)}
   .lp-cell span{position:relative;z-index:1;display:block;word-break:break-word}
   .lp-cell.done{opacity:.55}
+  .lp-cnt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+  .lp-cc{padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);font-size:12px;font-weight:700}
+  .lp-cc.est{border-color:rgba(245,158,11,.6);color:#f59e0b}
+  .lp-est{font-size:11px;color:#f59e0b;font-weight:700;margin-left:6px}
   .lp-note{font-size:11px;color:var(--text-dim);margin-top:8px;line-height:1.4}
   .lp-warn{font-size:12px;color:#f59e0b;margin-top:4px}
   .lp-empty{padding:24px 8px;text-align:center;color:var(--text-dim)}
 </style>
 <div class="lp-head"><h2 style="margin:0;">🔴 Live Prediction</h2></div>
-<div class="lp-sub">Probability za mechi zinazoendelea sasa, zinasasishwa kila sekunde 30. Msingi ni pre-match ya model; zinabadilika kulingana na dakika, matokeo, kadi na mashambulizi.
+<div class="lp-sub">Probability za mechi zinazoendelea sasa, zinasasishwa kila sekunde 30. Kila asilimia ni uwezekano wa <b>mwisho wa mechi (full time)</b>, kwa kuzingatia hali ya sasa na muda uliobaki. Msingi ni pre-match ya model; zinabadilika kulingana na dakika, matokeo, kadi na mashambulizi.
+  Alama ya <b>makadirio</b> (rangi ya machungwa) inamaanisha hesabu ya sasa haijulikani kwa uhakika (API haijatuma takwimu), kwa hiyo namba ni makadirio.
   Ni makadirio ya takwimu, si hakikisho. <span id="lp-upd"></span></div>
 <div id="lp-root"><div class="lp-empty">Inapakia...</div></div>
 <script>
@@ -360,12 +395,13 @@ function render(d){
     card.appendChild(el('div','lp-teams',m.home+' vs '+m.away));
     var meta=el('div','lp-meta');var b=el('span','lp-live','LIVE '+m.minute+' · '+m.score);meta.appendChild(b);meta.appendChild(document.createTextNode(m.league));
     card.appendChild(meta);
+    if(m.counts&&m.counts.length){var cn=el('div','lp-cnt');m.counts.forEach(function(c){var t=c.k+' '+c.now+(c.ft!==null&&c.ft!==undefined?' → FT ~'+c.ft:'')+(c.est?' (makadirio)':'');cn.appendChild(el('div','lp-cc'+(c.est?' est':''),t));});card.appendChild(cn);}
     if(m.quality==='low')card.appendChild(el('div','lp-warn','Pre-match ya mechi hii haipo ya kutosha: makadirio ni ya kawaida ya ligi, yachukue kwa tahadhari.'));
     if(m.top&&m.top.length){var tp=el('div','lp-top');m.top.forEach(function(x){tp.appendChild(el('div','lp-chip',x.t+' '+x.p+'%'));});
       var dt=el('details');dt.open=true;var sm=el('summary',null,'🎯 Chaguo za juu sasa');dt.appendChild(sm);dt.appendChild(tp);card.appendChild(dt);}
     m.groups.forEach(function(g){
       var k=m.id+'|'+g.t;var dt=el('details');dt.setAttribute('data-k',k);dt.open=(k in open)?open[k]:g.open;
-      dt.appendChild(el('summary',null,g.t));
+      var sm2=el('summary',null,g.t);if(g.est){sm2.appendChild(el('span','lp-est','makadirio'));}dt.appendChild(sm2);
       g.rows.forEach(function(r){var row=el('div','lp-row');row.appendChild(el('div','lp-rt',r.t));var cs=el('div','lp-cells');
         r.c.forEach(function(c){var ce=el('div',cls(c));var bar=el('div','lp-bar');bar.style.width=Math.max(0,Math.min(100,c.p))+'%';ce.appendChild(bar);ce.appendChild(el('span',null,c.l+' '+c.p+'%'));cs.appendChild(ce);});
         row.appendChild(cs);dt.appendChild(row);});
