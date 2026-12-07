@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """
-.github/scripts/api_probe.py  v2 (HATUA 5a - jaribio dogo, SOMA TU: haiandiki chochote popote; v2 inaonyesha jibu ghafi la API)
-
-Swali moja: je, AllSportsAPI inarudisha dakika za MAGOLI na KADI kwa mechi ZILIZOISHA (Fixtures)?
-Kama ndiyo, tunaweza kuijaza historia ya maelfu ya mechi ili live model ijifunze athari za matokeo/kadi/muda.
-Inaomba ligi 4 tu kwa siku chache zilizopita (maombi ~4) na kuchapisha muhtasari kwenye log. Key haichapishwi.
-Env: ALLSPORTSAPI_KEY (lazima), DAYS (21)
+.github/scripts/api_probe.py  v3 (HATUA 5a - SOMA TU: haiandiki popote)
+v3: inatambua jibu la kosa la API (cod/msg/param), inajaribu key ya Admin na ya GitHub Secret,
+    na inaomba mechi kwa vipande vya siku 7.
+Env: ALLSPORTSAPI_KEY, APP_URL, REFRESH_SECRET, DAYS (21)
 """
 import os
 import re
@@ -15,25 +13,47 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
-KEY = os.environ.get('ALLSPORTSAPI_KEY') or ''
+SECRET_KEY = (os.environ.get('ALLSPORTSAPI_KEY') or '').strip()
+APP_URL = (os.environ.get('APP_URL') or '').strip().rstrip('/')
+REFRESH_SECRET = (os.environ.get('REFRESH_SECRET') or '').strip()
 BASE = 'https://apiv2.allsportsapi.com/football/'
 LEAGUES = {'E0': 152, 'SP1': 302, 'I1': 207, 'D1': 175}
 DAYS = int(os.environ.get('DAYS', '21'))
+CHUNK_DAYS = 7
+ALL_KEYS = []
 
 
 def redact(s):
     s = str(s)
-    if KEY:
-        s = s.replace(KEY, '***')
+    for k in ALL_KEYS:
+        if k:
+            s = s.replace(k, '***')
     return re.sub(r'(APIkey=)[^&\s)]+', r'\1***', s)
 
 
-def get_fixtures(lid, d_from, d_to):
-    """-> (json au None, HTTP status au maelezo ya kosa)"""
+def key_from_admin():
+    if not APP_URL or not REFRESH_SECRET:
+        print('Admin: APP_URL au REFRESH_SECRET haipo kwenye secrets - naruka Admin')
+        return ''
+    try:
+        r = requests.get(APP_URL + '/api/config/allsportsapi-key',
+                         headers={'X-Refresh-Secret': REFRESH_SECRET}, timeout=60)
+        r.raise_for_status()
+        k = (r.json().get('api_key') or '').strip()
+        print('Admin: ' + ('key imepatikana' if k else 'jibu limefika lakini key ni tupu'))
+        return k
+    except Exception as e:
+        print('Admin: imeshindwa (%s)' % redact(e))
+        return ''
+
+
+def get_fixtures(key, lid, d_from, d_to):
+    """-> (json au None, maelezo)"""
     last = 'haijulikani'
     for attempt in range(3):
         try:
-            r = requests.get(BASE, params={'met': 'Fixtures', 'APIkey': KEY, 'leagueId': lid, 'from': d_from, 'to': d_to}, timeout=40)
+            r = requests.get(BASE, params={'met': 'Fixtures', 'APIkey': key, 'leagueId': lid,
+                                           'from': d_from, 'to': d_to}, timeout=40)
             last = 'HTTP %s' % r.status_code
             if r.status_code < 400:
                 try:
@@ -46,6 +66,45 @@ def get_fixtures(lid, d_from, d_to):
             last = 'kosa: ' + redact(e)
         time.sleep(2 * (attempt + 1))
     return None, last
+
+
+def api_error(data):
+    """Rudisha maelezo ya kosa la API, au None kama jibu ni sawa."""
+    if not isinstance(data, dict):
+        return 'jibu si dict'
+    res = data.get('result')
+    if isinstance(res, list) and res and isinstance(res[0], dict) and 'cod' in res[0] and 'event_key' not in res[0]:
+        e = res[0]
+        return redact('cod=%s msg=%s param=%s' % (e.get('cod'), e.get('msg'), e.get('param')))
+    err = data.get('error')
+    if err not in (None, 0, '0', False, '', []):
+        return redact('error=%s' % str(err)[:200])
+    return None
+
+
+def fetch_range(key, lid, d_from, d_to):
+    """Omba kwa vipande vya siku CHUNK_DAYS. -> (orodha ya mechi, kosa au None)"""
+    out, seen = [], set()
+    start = d_from
+    while start <= d_to:
+        end = min(start + timedelta(days=CHUNK_DAYS - 1), d_to)
+        data, info = get_fixtures(key, lid, str(start), str(end))
+        if data is None:
+            return out, '%s..%s: %s' % (start, end, info)
+        err = api_error(data)
+        if err:
+            return out, '%s..%s: %s' % (start, end, err)
+        res = data.get('result')
+        for f in (res if isinstance(res, list) else []):
+            if isinstance(f, dict):
+                k = f.get('event_key')
+                if k in seen:
+                    continue
+                seen.add(k)
+                out.append(f)
+        start = end + timedelta(days=1)
+        time.sleep(0.3)
+    return out, None
 
 
 def _minute(t):
@@ -92,33 +151,57 @@ def analyse(fixtures):
     return st, sample_gs, sample_card
 
 
+def pick_key():
+    cands = []
+    a = key_from_admin()
+    if a:
+        cands.append(('Admin', a))
+    if SECRET_KEY:
+        if SECRET_KEY != a:
+            cands.append(('GitHub Secret', SECRET_KEY))
+        else:
+            print('GitHub Secret ni sawa na ya Admin')
+    else:
+        print('GitHub Secret ALLSPORTSAPI_KEY haina thamani')
+    for _, k in cands:
+        ALL_KEYS.append(k)
+        print('::add-mask::' + k)
+    today = datetime.now(timezone.utc).date()
+    chosen = None
+    for name, k in cands:
+        data, info = get_fixtures(k, 152, str(today - timedelta(days=3)), str(today))
+        err = info if data is None else api_error(data)
+        print('Jaribio la key [%s] (urefu %d): %s' % (name, len(k), 'SAWA' if not err else 'KOSA -> ' + str(err)))
+        if not err and chosen is None:
+            chosen = (name, k)
+    return chosen
+
+
 def main():
-    if not KEY:
-        print('ALLSPORTSAPI_KEY haipo kwenye secrets')
+    chosen = pick_key()
+    if not chosen:
+        print('Hakuna key inayofanya kazi. Soma msg/param hapo juu: key iwekwe upya Admin (na GitHub Secret ALLSPORTSAPI_KEY) au tatizo ni plan ya API.')
         sys.exit(1)
+    name, key = chosen
+    print('Natumia key ya: %s' % name)
     d_to = datetime.now(timezone.utc).date()
     d_from = d_to - timedelta(days=DAYS)
-    print('Kipindi: %s hadi %s' % (d_from, d_to))
+    print('Kipindi: %s hadi %s (vipande vya siku %d)' % (d_from, d_to, CHUNK_DAYS))
     tot = {}
     sg = sc = None
     for code, lid in LEAGUES.items():
-        data, info = get_fixtures(lid, str(d_from), str(d_to))
-        if data is None:
-            print('%s: hakuna jibu (%s)' % (code, info))
-            continue
-        res = data.get('result') if isinstance(data, dict) else None
-        res = res if isinstance(res, list) else []
+        res, err = fetch_range(key, lid, d_from, d_to)
+        if err:
+            print('%s: KOSA %s | mechi zilizopatikana kabla ya kosa: %d' % (code, err, len(res)))
+            if not res:
+                continue
         stat = {}
         for f in res:
-            k = str(f.get('event_status') or '(tupu)') if isinstance(f, dict) else '(si-dict)'
+            k = str(f.get('event_status') or '(tupu)')
             stat[k] = stat.get(k, 0) + 1
         top = dict(sorted(stat.items(), key=lambda kv: -kv[1])[:6])
-        keys = sorted(data.keys()) if isinstance(data, dict) else type(data).__name__
-        print('%s [%s] funguo za juu=%s success=%s | mechi zote=%d | hali za mechi=%s' % (code, info, keys, (data.get('success') if isinstance(data, dict) else '?'), len(res), top))
-        if not res:
-            print('   JIBU LA API (limefichwa key, mwanzo wake): %s' % redact(str(data)[:300]))
-            continue
-        if isinstance(res[0], dict):
+        print('%s | mechi zote=%d | hali za mechi=%s' % (code, len(res), top))
+        if res:
             print('   funguo za mechi ya kwanza:', sorted(res[0].keys())[:40])
         st, g, c = analyse(res)
         print('   mechi zilizoisha %d | zenye magoli %d -> goalscorers zipo %d, zote zina dakika %d, idadi inalingana na alama %d | '
@@ -129,7 +212,6 @@ def main():
             tot[k] = tot.get(k, 0) + v
         sg = sg or g
         sc = sc or c
-        time.sleep(0.3)
     print('--- JUMLA:', tot)
     if sg:
         print('Mfano wa goalscorer (sehemu za muundo tu):', {k: (v if k in ('time', 'score', 'info') else '...') for k, v in sg.items()})
