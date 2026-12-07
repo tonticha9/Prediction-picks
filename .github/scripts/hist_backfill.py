@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-.github/scripts/hist_backfill.py  (HATUA 5b)
+.github/scripts/hist_backfill.py  (HATUA 5b, v2: ligi 17)
 Inajaza jedwali JIPYA hist_events: mechi zilizoisha (magoli + kadi zenye dakika, statistics za jumla, matokeo).
 Haigusi live_snapshot wala jedwali lingine lolote. Key ya API inatoka Admin tu.
 Env (lazima): DATABASE_URL, APP_URL, REFRESH_SECRET
-Hiari: DAYS_BACK (60), LEAGUES ('' = ligi zote 12, mf 'E0,D1'), DRY_RUN (1 = soma tu, 0 = andika)
+Hiari: DAYS_BACK (60), LEAGUES ('' = ligi zote 17, mf 'E0,D1'), DRY_RUN (1 = soma tu, 0 = andika)
 """
 import base64
 import json
@@ -21,7 +21,8 @@ APP_URL = (os.environ.get('APP_URL') or '').strip().rstrip('/')
 REFRESH_SECRET = (os.environ.get('REFRESH_SECRET') or '').strip()
 BASE = 'https://apiv2.allsportsapi.com/football/'
 LEAGUE_MAP = {'E0': 152, 'E1': 153, 'D1': 175, 'SP1': 302, 'F1': 168, 'I1': 207,
-              'N1': 244, 'B1': 63, 'P1': 266, 'T1': 322, 'G1': 178, 'SC0': 279}
+              'N1': 244, 'B1': 63, 'P1': 266, 'T1': 322, 'G1': 178, 'SC0': 279,
+              'NOR': 253, 'MEX': 235, 'BRA': 99, 'E2': 154, 'EC': 151}
 DAYS_BACK = int(os.environ.get('DAYS_BACK', '60'))
 ONLY = [x.strip() for x in (os.environ.get('LEAGUES') or '').split(',') if x.strip()]
 DRY_RUN = os.environ.get('DRY_RUN', '1') != '0'
