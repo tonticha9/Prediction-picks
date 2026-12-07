@@ -1,5 +1,6 @@
 target_odds,n_legs,legs,combined_odds,combined_prob_%
-2,2,Ipswich vs Newcastle: dc_12 @1.28 + Zwolle vs Excelsior: dc_12 @1.28,1.64,89.2
-3,4,Marseille vs Nice: dc_12 @1.25 + Paok vs Panathinaikos: dc_12 @1.33 + West Brom vs Cardiff: dc_1x @1.24 + Ipswich vs Newcastle: dc_12 @1.28,2.64,71.5
-5,6,Sp Braga vs Arouca: dc_12 @1.25 + Heerenveen vs Cambuur: dc_1x @1.18 + Paok vs Panathinaikos: dc_12 @1.33 + Ipswich vs Newcastle: dc_12 @1.28 + Hull vs Tottenham: dc_12 @1.25 + Troyes vs Lyon: dc_x2 @1.28,4.02,51.6
-7,6,Dundee vs Falkirk: dc_1x @1.53 + Strasbourg vs Lorient: dc_12 @1.30 + Paok vs Panathinaikos: dc_12 @1.33 + Rennes vs Brest: dc_1x @1.28 + Parma vs Fiorentina: dc_12 @1.25 + Kortrijk vs Lommel SK: dc_1x @1.36,5.76,28.3
+2,2,Paok vs Panathinaikos: dc_12 @1.33 + Brentford vs Newcastle: dc_12 @1.25,1.66,86.7
+3,3,Willem Ii vs Den Haag: dc_x2 @1.44 + Paok vs Panathinaikos: dc_12 @1.33 + Ipswich vs Newcastle: dc_12 @1.28,2.45,69.9
+5,6,Paok vs Panathinaikos: dc_12 @1.33 + Fc Koln vs Rb Leipzig: dc_12 @1.22 + Olympiakos vs Aek: dc_1x @1.27 + Ipswich vs Newcastle: dc_12 @1.28 + Werder Bremen vs Leverkusen: dc_x2 @1.28 + Atromitos vs Aek: dc_12 @1.20,4.05,42.9
+7,6,Liverpool vs Tottenham: dc_12 @1.25 + Paok vs Panathinaikos: dc_12 @1.33 + Lincoln vs Stoke: dc_x2 @1.36 + West Ham vs Middlesbrough: dc_1x @1.40 + Corum vs Amedspor: dc_1x @1.44 + Brentford vs Newcastle: dc_12 @1.25,5.7,31.4
+10,6,Kortrijk vs Lommel SK: dc_1x @1.36 + Le Havre vs Le Mans: dc_x2 @1.44 + Blackburn vs Norwich: dc_1x @1.70 + Rennes vs Monaco: dc_x2 @1.62 + Dortmund vs Augsburg: dc_1x @1.17 + Paok vs Panathinaikos: dc_12 @1.33,8.39,22.6
