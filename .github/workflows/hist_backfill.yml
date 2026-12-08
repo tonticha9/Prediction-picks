@@ -1,10 +1,13 @@
 # .github/workflows/hist_backfill.yml
-# HATUA 5b: kujaza jedwali hist_events (dakika za magoli na kadi za mechi zilizoisha). Endesha kwa mkono tu.
-# Huandika kwenye jedwali jipya hist_events pekee. Haigusi live_snapshot.
+# HATUA 5b: kujaza jedwali hist_events (dakika za magoli na kadi za mechi zilizoisha).
+# Dec 8 2026: sasa inaendeshwa pia KILA SIKU 02:30 UTC (siku 3 za nyuma, ligi zote 17, inaandika) ili Live Learn (03:30 UTC) ipate mechi mpya.
+# Kwa mkono: unaweza kubadilisha siku/ligi/dry_run. Huandika kwenye jedwali hist_events pekee. Haigusi live_snapshot.
 
 name: Hist Backfill
 
 on:
+  schedule:
+    - cron: '30 2 * * *'     # 02:30 UTC = 05:30 asubuhi EAT, saa moja kabla ya Live Learn
   workflow_dispatch:
     inputs:
       days_back:
@@ -47,7 +50,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           APP_URL: ${{ secrets.APP_URL }}
           REFRESH_SECRET: ${{ secrets.REFRESH_SECRET }}
-          DAYS_BACK: ${{ inputs.days_back }}
-          LEAGUES: ${{ inputs.leagues }}
+          DAYS_BACK: ${{ inputs.days_back || '3' }}
+          LEAGUES: ${{ github.event_name == 'workflow_dispatch' && inputs.leagues || '' }}
           DRY_RUN: ${{ inputs.dry_run == 'true' && '1' || '0' }}
         run: python .github/scripts/hist_backfill.py
