@@ -15,8 +15,14 @@ Inafanya nini (kila siku, kupitia GitHub Actions):
      Vikishindwa, vya sasa vinabaki. Data ikiwa haitoshi, hakuna kinachobadilika.
   6. Inaandika data/live_params.json (live_predictions inalisoma lenyewe) na data/live_learn_report.json (kipimo cha makosa kwa kila soko).
 
+HATUA 5c (Dec 7 2026): pia inasoma jedwali hist_events (mechi zilizoisha zenye dakika halisi za magoli na kadi). Mechi hizi zinaongeza
+mifano ya masoko ya goli/matokeo/BTTS/DC/vipindi/goli linalofuata. HAZINA takwimu za dakika kwa dakika, kwa hiyo hazifundishi corners/kadi
+wala shinikizo la mashambulizi (hivyo vinabaki kwa live_snapshot pekee). Mechi inayotumia pre-match probability tu (archive ya shadow);
+mechi zisizo na pre-match zinarukwa. Mechi iliyopo pia kwenye live_snapshot inatumia live_snapshot (yenye takwimu), si hist_events.
+
 Env: DATABASE_URL (lazima). Hiari: LEARN_DAYS(150) HALF_LIFE_DAYS(30) MIN_MATCHES(40) MIN_CAL_N(300) STEP_MIN(4) TUNE_N(2500)
      TIME_BUDGET_SEC(1500) MIN_GAIN(0.0003) VAL_FRAC(0.25) DRY_RUN(0)
+     USE_HIST(1) HIST_MAX_MATCHES(1200) HIST_STEP_MIN(6) HIST_WEIGHT(0.6)
 """
 import base64
 import csv
@@ -57,6 +63,10 @@ TIME_BUDGET = _env_f('TIME_BUDGET_SEC', 1500)
 MIN_GAIN = _env_f('MIN_GAIN', 0.0003)
 VAL_FRAC = _env_f('VAL_FRAC', 0.25)
 DRY_RUN = os.environ.get('DRY_RUN', '0') == '1'
+USE_HIST = os.environ.get('USE_HIST', '1') != '0'
+HIST_MAX_MATCHES = int(_env_f('HIST_MAX_MATCHES', 1200))
+HIST_STEP_MIN = max(2, int(_env_f('HIST_STEP_MIN', 6)))
+HIST_WEIGHT = _env_f('HIST_WEIGHT', 0.6)
 ARCHIVE_DIR = os.environ.get('ARCHIVE_DIR', os.path.join('shadow', 'archive'))
 PARAMS_PATH = os.environ.get('PARAMS_PATH', os.path.join('data', 'live_params.json'))
 REPORT_PATH = os.environ.get('REPORT_PATH', os.path.join('data', 'live_learn_report.json'))
@@ -302,6 +312,122 @@ def build_examples(engine, since):
     return examples, used
 
 
+_MIN_RE = re.compile(r'^\s*(\d{1,3})')
+
+
+def _minute_num(t):
+    m = _MIN_RE.match(str(t or ''))
+    return int(m.group(1)) if m else None
+
+
+def build_examples_hist(engine, since, skip_mids, ord0=0):
+    """HATUA 5c: mifano kutoka hist_events (mechi zilizoisha, dakika halisi za magoli na kadi).
+    -> (mifano, idadi ya mechi, maelezo). Hakuna takwimu za dakika kwa dakika, kwa hiyo corners/yellows havifundishwi
+    (ctx.final.corners/yellows = None) na shinikizo la mashambulizi halitumiki."""
+    from sqlalchemy import inspect, text
+    info = {'enabled': True, 'rows': 0, 'skipped_in_live': 0, 'skipped_no_prior': 0, 'used': 0, 'examples': 0}
+    if not inspect(engine).has_table('hist_events'):
+        log('hist_events: jedwali halipo - nairuka')
+        info['reason'] = 'jedwali halipo'
+        return [], 0, info
+    now = datetime.utcnow()
+    with engine.connect() as cx:
+        rows = cx.execute(text(
+            'SELECT ev_key, match_date, home, away FROM hist_events WHERE goals_ok = 1 AND match_date >= :d '
+            'ORDER BY match_date DESC'), {'d': since[:10]}).fetchall()
+    info['rows'] = len(rows)
+    log('hist_events: mechi %d (kuanzia %s)' % (len(rows), since[:10]))
+    examples, used = [], 0
+    for (ev_key, match_date, home, away) in rows:
+        if used >= HIST_MAX_MATCHES:
+            break
+        if out_of_time(0.45):
+            log('muda umeisha kwa hist_events; natumia mechi %d kati ya %d' % (used, len(rows)))
+            break
+        if str(ev_key) in skip_mids:
+            info['skipped_in_live'] += 1
+            continue
+        day = str(match_date or '')[:10]
+        pri = priors_for(home, away, day)
+        if len(pri) < 3:
+            info['skipped_no_prior'] += 1
+            continue
+        with engine.connect() as cx:
+            r = cx.execute(text('SELECT payload FROM hist_events WHERE ev_key = :k'), {'k': ev_key}).fetchone()
+        ft = unpack(r[0]) if r else {}
+        sc = _SC.match(str(ft.get('ft') or ''))
+        if not sc:
+            continue
+        fgh, fga = int(sc.group(1)), int(sc.group(2))
+        htm = _SC.match(str(ft.get('ht') or ''))
+        ht = (int(htm.group(1)), int(htm.group(2))) if htm else None
+        goals = []
+        for g in (ft.get('goals') or []):
+            mn = _minute_num(g.get('t'))
+            gs = _SC.match(str(g.get('s') or ''))
+            if mn is None or not gs:
+                continue
+            goals.append((min(mn, 95), int(gs.group(1)), int(gs.group(2))))
+        goals.sort(key=lambda x: (x[0], x[1] + x[2]))
+        if goals and (goals[-1][1], goals[-1][2]) != (fgh, fga):
+            continue                                    # orodha ya magoli haiishii kwenye alama ya mwisho: data haiaminiki
+        if not goals and (fgh + fga) > 0:
+            continue
+        cards = []
+        for c in (ft.get('cards') or []):
+            mn = _minute_num(c.get('t'))
+            if mn is not None:
+                cards.append((min(mn, 95), str(c.get('card') or ''), c.get('side') or ''))
+        cards.sort(key=lambda x: x[0])
+        fin = {'gh': fgh, 'ga': fga, 'ht': ht, 'corners': None, 'yellows': None}
+        try:
+            d0 = datetime.strptime(day, '%Y-%m-%d')
+            age = max(0.0, (now - d0).total_seconds() / 86400.0 - 0.5)
+        except Exception:
+            age = 0.0
+        evs = []
+        for mn in range(HIST_STEP_MIN, 91, HIST_STEP_MIN):
+            gh_c = ga_c = 0
+            for (gm, h2, a2) in goals:
+                if gm <= mn:
+                    gh_c, ga_c = h2, a2
+                else:
+                    break
+            ev = {'event_key': '%s#%d' % (ev_key, mn), 'event_status': str(mn), 'event_live': '1',
+                  'event_final_result': '%d - %d' % (gh_c, ga_c),
+                  'event_halftime_result': ('%d - %d' % ht) if (ht and mn >= 45) else '',
+                  'cards': [{'home_fault': 'x' if sd == 'h' else '', 'away_fault': 'x' if sd == 'a' else '',
+                             'card': k, 'time': str(cm)} for (cm, k, sd) in cards if cm <= mn],
+                  'statistics': []}
+            st = lm.state_from_event(ev)
+            if not st or st['minute'] > 93:
+                continue
+            evs.append((mn, st, gh_c, ga_c))
+        if len(evs) < 3:
+            continue
+        used += 1
+        for i, (mn, st, gh_c, ga_c) in enumerate(evs):
+            nxt, g10 = None, None
+            if (gh_c, ga_c) == (fgh, fga):
+                nxt = 'none'
+            else:
+                for (gm, h2, a2) in goals:
+                    if gm > mn:
+                        dh, da = h2 - gh_c, a2 - ga_c
+                        nxt = 'home' if (dh > 0 and da == 0) else ('away' if (da > 0 and dh == 0) else None)
+                        break
+            if not (st['minute'] < 45 <= st['minute'] + 10) and mn + 10 <= 93:
+                g10 = any(mn < gm <= mn + 10 for (gm, _h, _a) in goals)
+            st = dict(st)
+            st['key'] = 'H%s#%d' % (ev_key, mn)
+            examples.append({'pri': pri, 'st': st, 'seed': None, 'ctx': {'final': fin, 'next': nxt, 'g10': g10},
+                             'age': age, 'mid': str(ev_key), 'ord': ord0 + len(examples), 'wmul': HIST_WEIGHT})
+    info['used'], info['examples'] = used, len(examples)
+    log('hist_events: mechi zilizotumika %d (zilizorukwa: kwenye live %d, bila pre-match %d), mifano %d' % (
+        used, info['skipped_in_live'], info['skipped_no_prior'], len(examples)))
+    return examples, used, info
+
+
 # ================================================================
 # 2) LABELS: matokeo halisi ya kila soko
 # ================================================================
@@ -393,7 +519,7 @@ def ll(p, y):
 
 
 def weight(ex):
-    return 0.5 ** (ex['age'] / max(1.0, HALF_LIFE))
+    return ex.get('wmul', 1.0) * 0.5 ** (ex['age'] / max(1.0, HALF_LIFE))
 
 
 def collect(examples, params, calib=None):
@@ -628,8 +754,18 @@ def main(engine=None):
     since = (datetime.utcnow() - timedelta(days=LEARN_DAYS)).strftime('%Y-%m-%d %H:%M:%S')
     engine = engine or _engine()
     examples, n_matches = build_examples(engine, since)
-    report = {'generated': datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S'), 'matches': n_matches, 'examples': len(examples),
-              'published': False}
+    n_live, hist_info = n_matches, {'enabled': USE_HIST}
+    if USE_HIST:
+        try:
+            hx, hn, hinfo = build_examples_hist(engine, since, {e['mid'] for e in examples}, len(examples))
+            examples = examples + hx
+            n_matches += hn
+            hist_info.update(hinfo)
+        except Exception as e:
+            log('hist_events imeshindwa (%s: %s) - natumia live_snapshot pekee' % (type(e).__name__, e))
+            hist_info['error'] = '%s: %s' % (type(e).__name__, e)
+    report = {'generated': datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S'), 'matches': n_matches, 'matches_live': n_live,
+              'hist': hist_info, 'examples': len(examples), 'published': False}
     if n_matches < MIN_MATCHES:
         report['reason'] = 'data haitoshi bado: mechi %d, zinahitajika %d - hakuna kilichobadilika' % (n_matches, MIN_MATCHES)
         log(report['reason'])
