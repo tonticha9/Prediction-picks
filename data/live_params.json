@@ -1,0 +1,170 @@
+{
+ "calib": {
+  "1h_away_win@m": [
+   1.0476,
+   0.1553
+  ],
+  "1h_draw": [
+   0.982,
+   -0.1215
+  ],
+  "1h_draw@e": [
+   0.9908,
+   -0.1042
+  ],
+  "1h_draw@m": [
+   0.9842,
+   -0.1294
+  ],
+  "1h_goals_over_0.5": [
+   0.9558,
+   0.1732
+  ],
+  "1h_goals_over_0.5@e": [
+   1.0327,
+   0.1312
+  ],
+  "1h_goals_over_0.5@m": [
+   0.921,
+   0.1414
+  ],
+  "2h_away_goals_over_0.5@l": [
+   1.3272,
+   -0.0349
+  ],
+  "2h_away_win@l": [
+   1.0445,
+   -0.1258
+  ],
+  "2h_btts_yes": [
+   1.19,
+   0.0518
+  ],
+  "2h_btts_yes@l": [
+   1.1677,
+   -0.045
+  ],
+  "2h_btts_yes@m": [
+   1.1179,
+   -0.0038
+  ],
+  "2h_draw@l": [
+   1.1418,
+   0.096
+  ],
+  "2h_goals_over_0.5@l": [
+   1.0899,
+   -0.0978
+  ],
+  "2h_home_goals_over_0.5@l": [
+   1.1466,
+   0.0606
+  ],
+  "2h_home_win": [
+   1.185,
+   0.1271
+  ],
+  "2h_home_win@l": [
+   1.1029,
+   0.1359
+  ],
+  "2h_home_win@m": [
+   1.2677,
+   0.142
+  ],
+  "away_goals_over_0.5@l": [
+   1.3308,
+   -0.0917
+  ],
+  "away_goals_over_2.5@l": [
+   1.0167,
+   -0.1711
+  ],
+  "goal_next_10min@e": [
+   0.9454,
+   0.0026
+  ],
+  "goals_over_1.5@m": [
+   0.9107,
+   0.0908
+  ],
+  "goals_over_2.5@e": [
+   0.8518,
+   0.0519
+  ],
+  "goals_over_2.5@m": [
+   0.8933,
+   -0.0039
+  ],
+  "goals_over_3.5@e": [
+   0.8459,
+   -0.0231
+  ],
+  "goals_over_3.5@m": [
+   0.915,
+   -0.0226
+  ],
+  "home_win@e": [
+   1.2323,
+   0.0336
+  ],
+  "home_win@m": [
+   1.1833,
+   0.034
+  ],
+  "next_goal_away@l": [
+   1.3078,
+   0.1399
+  ],
+  "next_goal_home": [
+   1.1772,
+   0.0483
+  ],
+  "next_goal_home@l": [
+   1.2557,
+   0.1872
+  ],
+  "next_goal_home@m": [
+   1.2032,
+   0.0169
+  ],
+  "no_more_goals@l": [
+   1.2499,
+   0.152
+  ]
+ },
+ "generated": "2026-12-08 14:35:08",
+ "matches": 701,
+ "params": {
+  "bayes_hi": 1.6,
+  "bayes_k": 9.49625,
+  "bayes_lo": 0.65,
+  "cnt_ramp": 1.0,
+  "cnt_share_1h": 0.48,
+  "corner_a": 6.0,
+  "dur_1h": 47.0,
+  "dur_2h": 49.0,
+  "fav_trail": 0.5,
+  "late_boost": 0.7,
+  "late_start": 60.0,
+  "lead_dn": 0.06,
+  "miss_zero_w": 0.6,
+  "mom_beta": 0.12,
+  "mom_min": 6.0,
+  "mom_window": 15.0,
+  "prior_la": 1.15,
+  "prior_lh": 1.45,
+  "prior_w": 0.15,
+  "ramp": 1.12,
+  "red_opp": 1.27,
+  "red_own": 0.7075,
+  "share_1h": 0.4325,
+  "threat_beta": 0.2,
+  "threat_clip": 0.8,
+  "threat_k": 5.5,
+  "threat_warm": 25.0,
+  "trail_up": 0.125,
+  "yellow_a": 3.0
+ },
+ "version": 2
+}

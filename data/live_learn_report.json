@@ -1,7 +1,344 @@
 {
- "examples": 0,
- "generated": "2026-12-07 13:55:10",
- "matches": 0,
- "published": false,
- "reason": "data haitoshi bado: mechi 0, zinahitajika 40 - hakuna kilichobadilika"
+ "examples": 10515,
+ "generated": "2026-12-08 14:35:08",
+ "hist": {
+  "enabled": true,
+  "examples": 10515,
+  "rows": 2516,
+  "skipped_in_live": 0,
+  "skipped_no_prior": 1815,
+  "used": 701
+ },
+ "matches": 701,
+ "matches_live": 0,
+ "n_calib": 33,
+ "per_market": {
+  "1h_away_win": {
+   "loss_default": 0.38668338180603246,
+   "loss_now": 0.3868784844857277,
+   "n": 1198
+  },
+  "1h_btts_no": {
+   "loss_default": 0.39686828776759314,
+   "loss_now": 0.3986401456504306,
+   "n": 1116
+  },
+  "1h_btts_yes": {
+   "loss_default": 0.39686828776759314,
+   "loss_now": 0.39864014565043054,
+   "n": 1116
+  },
+  "1h_dc_12": {
+   "loss_default": 0.5182454685101429,
+   "loss_now": 0.5154349688473316,
+   "n": 1220
+  },
+  "1h_dc_1x": {
+   "loss_default": 0.3866833818060324,
+   "loss_now": 0.3868784844857277,
+   "n": 1198
+  },
+  "1h_dc_x2": {
+   "loss_default": 0.4570373572234305,
+   "loss_now": 0.45532454997484606,
+   "n": 1206
+  },
+  "1h_draw": {
+   "loss_default": 0.5182454685101427,
+   "loss_now": 0.5154349688473316,
+   "n": 1220
+  },
+  "1h_goals_over_0.5": {
+   "loss_default": 0.6434622928220534,
+   "loss_now": 0.6317083018340711,
+   "n": 668
+  },
+  "1h_goals_over_1.5": {
+   "loss_default": 0.5082026331718856,
+   "loss_now": 0.5092598914026124,
+   "n": 1033
+  },
+  "1h_goals_under_0.5": {
+   "loss_default": 0.6434622928220534,
+   "loss_now": 0.6317083018340711,
+   "n": 668
+  },
+  "1h_goals_under_1.5": {
+   "loss_default": 0.5082026331718856,
+   "loss_now": 0.5092598914026124,
+   "n": 1033
+  },
+  "1h_home_win": {
+   "loss_default": 0.45703735722343036,
+   "loss_now": 0.45532454997484606,
+   "n": 1206
+  },
+  "2h_away_goals_over_0.5": {
+   "loss_default": 0.6248051164246111,
+   "loss_now": 0.6198872077327416,
+   "n": 2216
+  },
+  "2h_away_goals_under_0.5": {
+   "loss_default": 0.6248051164246111,
+   "loss_now": 0.6198872077327416,
+   "n": 2216
+  },
+  "2h_away_win": {
+   "loss_default": 0.486656351914222,
+   "loss_now": 0.48238946305773306,
+   "n": 2586
+  },
+  "2h_btts_no": {
+   "loss_default": 0.5138325700082849,
+   "loss_now": 0.5119016216856723,
+   "n": 2492
+  },
+  "2h_btts_yes": {
+   "loss_default": 0.5138325700082849,
+   "loss_now": 0.5119016216856723,
+   "n": 2492
+  },
+  "2h_dc_12": {
+   "loss_default": 0.5796853273224429,
+   "loss_now": 0.5779081065144127,
+   "n": 2614
+  },
+  "2h_dc_1x": {
+   "loss_default": 0.48665635191422213,
+   "loss_now": 0.482389463057733,
+   "n": 2586
+  },
+  "2h_dc_x2": {
+   "loss_default": 0.48997115282978676,
+   "loss_now": 0.4844164252332234,
+   "n": 2586
+  },
+  "2h_draw": {
+   "loss_default": 0.5796853273224428,
+   "loss_now": 0.5779081065144128,
+   "n": 2614
+  },
+  "2h_goals_over_0.5": {
+   "loss_default": 0.5523692535475276,
+   "loss_now": 0.5550588486002556,
+   "n": 1962
+  },
+  "2h_goals_over_1.5": {
+   "loss_default": 0.6316802703495483,
+   "loss_now": 0.6297675441738317,
+   "n": 2358
+  },
+  "2h_goals_over_2.5": {
+   "loss_default": 0.48321145761184936,
+   "loss_now": 0.4765734086598138,
+   "n": 2494
+  },
+  "2h_goals_under_0.5": {
+   "loss_default": 0.5523692535475276,
+   "loss_now": 0.5550588486002556,
+   "n": 1962
+  },
+  "2h_goals_under_1.5": {
+   "loss_default": 0.6316802703495483,
+   "loss_now": 0.6297675441738317,
+   "n": 2358
+  },
+  "2h_goals_under_2.5": {
+   "loss_default": 0.48321145761184936,
+   "loss_now": 0.4765734086598138,
+   "n": 2494
+  },
+  "2h_home_goals_over_0.5": {
+   "loss_default": 0.6083246197363698,
+   "loss_now": 0.6070285450415118,
+   "n": 2238
+  },
+  "2h_home_goals_under_0.5": {
+   "loss_default": 0.6083246197363698,
+   "loss_now": 0.6070285450415118,
+   "n": 2238
+  },
+  "2h_home_win": {
+   "loss_default": 0.48997115282978676,
+   "loss_now": 0.4844164252332234,
+   "n": 2586
+  },
+  "away_goals_over_0.5": {
+   "loss_default": 0.5998099138548034,
+   "loss_now": 0.5961215450687111,
+   "n": 1450
+  },
+  "away_goals_over_1.5": {
+   "loss_default": 0.5153492501119589,
+   "loss_now": 0.5111334631639335,
+   "n": 2253
+  },
+  "away_goals_over_2.5": {
+   "loss_default": 0.27456406606271666,
+   "loss_now": 0.2732742735053286,
+   "n": 2415
+  },
+  "away_goals_under_0.5": {
+   "loss_default": 0.5998099138548034,
+   "loss_now": 0.5961215450687111,
+   "n": 1450
+  },
+  "away_goals_under_1.5": {
+   "loss_default": 0.5153492501119589,
+   "loss_now": 0.5111334631639335,
+   "n": 2253
+  },
+  "away_goals_under_2.5": {
+   "loss_default": 0.27456406606271666,
+   "loss_now": 0.2732742735053286,
+   "n": 2415
+  },
+  "away_win": {
+   "loss_default": 0.4321538306007702,
+   "loss_now": 0.4264618539841755,
+   "n": 2519
+  },
+  "btts_no": {
+   "loss_default": 0.6096312724083397,
+   "loss_now": 0.6081261717379608,
+   "n": 1985
+  },
+  "btts_yes": {
+   "loss_default": 0.6096312724083396,
+   "loss_now": 0.6081261717379608,
+   "n": 1985
+  },
+  "dc_12": {
+   "loss_default": 0.48211395399783785,
+   "loss_now": 0.4776146378527506,
+   "n": 2576
+  },
+  "dc_1x": {
+   "loss_default": 0.43215383060077023,
+   "loss_now": 0.4264618539841755,
+   "n": 2519
+  },
+  "dc_x2": {
+   "loss_default": 0.42326326453753355,
+   "loss_now": 0.4153273888210876,
+   "n": 2537
+  },
+  "draw": {
+   "loss_default": 0.48211395399783785,
+   "loss_now": 0.4776146378527506,
+   "n": 2576
+  },
+  "goal_next_10min": {
+   "loss_default": 0.5800113094533601,
+   "loss_now": 0.5803386385793835,
+   "n": 1936
+  },
+  "goals_over_0.5": {
+   "loss_default": 0.38740161172099497,
+   "loss_now": 0.3918784890463753,
+   "n": 818
+  },
+  "goals_over_1.5": {
+   "loss_default": 0.5369740995680025,
+   "loss_now": 0.5346740801742415,
+   "n": 1589
+  },
+  "goals_over_2.5": {
+   "loss_default": 0.5999837389352912,
+   "loss_now": 0.5948526643827243,
+   "n": 2075
+  },
+  "goals_over_3.5": {
+   "loss_default": 0.5260983403547421,
+   "loss_now": 0.5169558986295758,
+   "n": 2329
+  },
+  "goals_over_4.5": {
+   "loss_default": 0.3753227251084344,
+   "loss_now": 0.3678255261749657,
+   "n": 2423
+  },
+  "goals_under_0.5": {
+   "loss_default": 0.38740161172099497,
+   "loss_now": 0.3918784890463753,
+   "n": 818
+  },
+  "goals_under_1.5": {
+   "loss_default": 0.5369740995680025,
+   "loss_now": 0.5346740801742415,
+   "n": 1589
+  },
+  "goals_under_2.5": {
+   "loss_default": 0.5999837389352912,
+   "loss_now": 0.5948526643827243,
+   "n": 2075
+  },
+  "goals_under_3.5": {
+   "loss_default": 0.5260983403547421,
+   "loss_now": 0.5169558986295758,
+   "n": 2329
+  },
+  "goals_under_4.5": {
+   "loss_default": 0.3753227251084344,
+   "loss_now": 0.3678255261749657,
+   "n": 2423
+  },
+  "home_goals_over_0.5": {
+   "loss_default": 0.5848742947066242,
+   "loss_now": 0.5848704789571694,
+   "n": 1353
+  },
+  "home_goals_over_1.5": {
+   "loss_default": 0.5523084164065616,
+   "loss_now": 0.5470335401721,
+   "n": 2109
+  },
+  "home_goals_over_2.5": {
+   "loss_default": 0.39101445434553356,
+   "loss_now": 0.38537572767074985,
+   "n": 2384
+  },
+  "home_goals_under_0.5": {
+   "loss_default": 0.5848742947066242,
+   "loss_now": 0.5848704789571694,
+   "n": 1353
+  },
+  "home_goals_under_1.5": {
+   "loss_default": 0.5523084164065616,
+   "loss_now": 0.5470335401721,
+   "n": 2109
+  },
+  "home_goals_under_2.5": {
+   "loss_default": 0.39101445434553356,
+   "loss_now": 0.38537572767074985,
+   "n": 2384
+  },
+  "home_win": {
+   "loss_default": 0.42326326453753355,
+   "loss_now": 0.4153273888210876,
+   "n": 2537
+  },
+  "next_goal_away": {
+   "loss_default": 0.5581105092428128,
+   "loss_now": 0.5565702000284651,
+   "n": 2640
+  },
+  "next_goal_home": {
+   "loss_default": 0.5870287377546584,
+   "loss_now": 0.5839324609921381,
+   "n": 2640
+  },
+  "no_more_goals": {
+   "loss_default": 0.4857439597692864,
+   "loss_now": 0.48392945519928204,
+   "n": 2640
+  }
+ },
+ "published": true,
+ "reason": "vigezo vipya vimeshinda vya sasa kwenye mechi za karibuni (0.50867 -> 0.50622)",
+ "val": {
+  "candidate": 0.5062249367673591,
+  "current": 0.5086670634961244,
+  "default": 0.5086670634961244
+ }
 }
