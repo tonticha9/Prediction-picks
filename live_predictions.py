@@ -48,6 +48,9 @@ _CAND = {'t': 0.0, 'list': [], 'v6': {}}
 _PRI = {}
 _OUT = {'t': 0.0, 'data': None}
 _PAR = {'mtime': None, 'params': None, 'calib': None}
+_CFLAG = {}                      # (hk, ak, siku) -> 'avg' ikiwa corners/kadi zimejazwa kwa wastani wa mechi za leo
+_AVG = {'t': 0.0, 'v': None}     # wastani wa corners/kadi kutoka mechi za leo zenye pre-match ya v8
+CNT_FALLBACK = {'corners': 10.0, 'yellows': 3.8}   # mwisho kabisa, kama hakuna mechi yoyote ya v8 leo
 
 
 def _now_eat():
@@ -147,6 +150,45 @@ def _find(hk, ak):
     return None
 
 
+def _avg_counts(skip_key):
+    """Wastani wa corners na kadi za njano (jumla ya mechi) kutoka mechi za leo zenye pre-match ya v8 (Poisson fit).
+    Hutumika TU kwa mechi zisizo na pre-match ya corners/kadi (mfano mechi za v6). Hurudi kwa kiwango cha mwisho ikiwa hakuna data."""
+    now = time.time()
+    if _AVG['v'] is not None and now - _AVG['t'] < 600:
+        return _AVG['v']
+    vals = {'corners': [], 'yellows': []}
+    try:
+        import dual_prob as dp
+        for c in _candidates()[:60]:
+            if (c['hk'], c['ak'], c['day']) == skip_key:
+                continue
+            for pre, lines, lo, hi, nm in (('corners', lm.CORNER_LINES, 3.0, 20.0, 'corners'), ('yellows', lm.YELLOW_LINES, 0.8, 9.0, 'yellows')):
+                pr = {}
+                for key, _k in lines:
+                    p = dp.v8_prob_on(c['home'], c['away'], c['day'], pre + '_over_' + key.split('_over_')[1], prefer_live=True)
+                    if p is not None:
+                        pr[pre + key] = p
+                lam = lm._fit_count_line(pr, pre, lines, lo, hi)
+                if lam is not None:
+                    vals[nm].append(lam)
+            if len(vals['corners']) >= 25 and len(vals['yellows']) >= 25:
+                break
+    except Exception as e:
+        print(f'[live_predictions] wastani wa corners/kadi umeshindwa: {type(e).__name__}: {e}')
+    out = {}
+    for nm in ('corners', 'yellows'):
+        v = vals[nm]
+        out[nm] = (sum(v) / len(v)) if len(v) >= 3 else CNT_FALLBACK[nm]
+    _AVG.update(t=now, v=out)
+    return out
+
+
+def _poisson_priors(prefix, lines, mean):
+    """Probability za 'over' kwa kila mstari kutoka Poisson ya wastani 'mean' (muundo ule ule ambao live_model hufit)."""
+    pm = lm._pmf(mean, 45)
+    return {prefix + key: max(0.001, min(0.999, 1.0 - sum(pm[:k + 1]))) for key, k in lines}
+
+
 def _priors(c):
     key = (c['hk'], c['ak'], c['day'])
     hit = _PRI.get(key)
@@ -165,6 +207,19 @@ def _priors(c):
     for m, p in (_CAND['v6'].get(key) or {}).items():
         pri.setdefault(m, p)
     src = 'v8' if n8 >= 8 else ('v8+v6' if n8 else ('v6' if pri else 'hakuna'))
+    # Mechi bila pre-match ya corners/kadi (mfano v6): jaza kwa wastani wa mechi za leo ili corners/njano zionekane daima
+    flag = None
+    if pri:
+        has_c = sum(1 for m, _k in lm.CORNER_LINES if 'corners' + m in pri) >= 2
+        has_y = sum(1 for m, _k in lm.YELLOW_LINES if 'yellows' + m in pri) >= 2
+        if not (has_c and has_y):
+            avg = _avg_counts(key)
+            if not has_c:
+                pri.update(_poisson_priors('corners', lm.CORNER_LINES, avg['corners']))
+            if not has_y:
+                pri.update(_poisson_priors('yellows', lm.YELLOW_LINES, avg['yellows']))
+            flag = 'avg'
+    _CFLAG[key] = flag
     _PRI[key] = (time.time(), pri, src)
     return pri, src
 
@@ -316,6 +371,7 @@ def build():
             groups, top = present(pr['markets'], H, A, est)
             out.append({'id': str(ev.get('event_key') or (c['hk'] + '|' + c['ak'])), 'home': H, 'away': A, 'league': str(ev.get('league_name') or ''),
                         'minute': _minute_label(st), 'score': '%d-%d' % (st['gh'], st['ga']), 'src': src, 'quality': inf['prior']['quality'],
+                        'cprior': _CFLAG.get((c['hk'], c['ak'], c['day'])),
                         'groups': groups, 'top': top, 'counts': _counts(st, inf),
                         'note': 'Kasi ya pre-match: %s %.2f, %s %.2f · marekebisho ya sasa: %s x%.2f, %s x%.2f%s' % (
                             H, inf['lh_prior'], A, inf['la_prior'], H, inf['mult_home'], A, inf['mult_away'],
@@ -397,6 +453,7 @@ function render(d){
     card.appendChild(meta);
     if(m.counts&&m.counts.length){var cn=el('div','lp-cnt');m.counts.forEach(function(c){var t=c.k+' '+c.now+(c.ft!==null&&c.ft!==undefined?' → FT ~'+c.ft:'')+(c.est?' (makadirio)':'');cn.appendChild(el('div','lp-cc'+(c.est?' est':''),t));});card.appendChild(cn);}
     if(m.quality==='low')card.appendChild(el('div','lp-warn','Pre-match ya mechi hii haipo ya kutosha: makadirio ni ya kawaida ya ligi, yachukue kwa tahadhari.'));
+    if(m.cprior==='avg')card.appendChild(el('div','lp-warn','Corners na kadi: pre-match ya mechi hii haipo, kwa hiyo makadirio ya mwanzo ni wastani wa mechi nyingine za leo. Yachukue kwa tahadhari.'));
     if(m.top&&m.top.length){var tp=el('div','lp-top');m.top.forEach(function(x){tp.appendChild(el('div','lp-chip',x.t+' '+x.p+'%'));});
       var dt=el('details');dt.open=true;var sm=el('summary',null,'🎯 Chaguo za juu sasa');dt.appendChild(sm);dt.appendChild(tp);card.appendChild(dt);}
     m.groups.forEach(function(g){
