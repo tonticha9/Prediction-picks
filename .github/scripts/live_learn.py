@@ -15,6 +15,8 @@ Inafanya nini (kila siku, kupitia GitHub Actions):
      Vikishindwa, vya sasa vinabaki. Data ikiwa haitoshi, hakuna kinachobadilika.
   6. Inaandika data/live_params.json (live_predictions inalisoma lenyewe) na data/live_learn_report.json (kipimo cha makosa kwa kila soko).
 
+HATUA 5d (Dec 8 2026): Livescore API haitumi picha ya FT (bucket 9999 = 0), kwa hiyo mechi za live_snapshot hazikuweza kutumika. Sasa matokeo ya mwisho (goli, HT, kadi,
+corners/yellows) ya mechi ya live_snapshot yanachukuliwa kutoka hist_events (ev_key ni ile ile) pale picha ya FT haipo.
 HATUA 5c (Dec 7 2026): pia inasoma jedwali hist_events (mechi zilizoisha zenye dakika halisi za magoli na kadi). Mechi hizi zinaongeza
 mifano ya masoko ya goli/matokeo/BTTS/DC/vipindi/goli linalofuata. HAZINA takwimu za dakika kwa dakika, kwa hiyo hazifundishi corners/kadi
 wala shinikizo la mashambulizi (hivyo vinabaki kwa live_snapshot pekee). Mechi inayotumia pre-match probability tu (archive ya shadow);
@@ -227,6 +229,19 @@ def final_outcome(ev):
             'corners': corners, 'yellows': yellows}
 
 
+def ft_from_hist(slim):
+    """Rekodi ya hist_events (slim) -> tukio linalofanana na la API, ili final_outcome() ifanye kazi vilevile."""
+    cards = []
+    for c in (slim.get('cards') or []):
+        if not isinstance(c, dict):
+            continue
+        side = c.get('side')
+        cards.append({'card': c.get('card'), 'time': c.get('t'),
+                      'home_fault': 'x' if side == 'h' else '', 'away_fault': 'x' if side == 'a' else ''})
+    return {'event_final_result': slim.get('ft'), 'event_halftime_result': slim.get('ht'), 'cards': cards,
+            'statistics': slim.get('stats') or [], 'event_date': slim.get('date')}
+
+
 def build_examples(engine, since):
     """-> orodha ya mifano. Kila mfano: {'pri','st','seed','ctx','t'(siku zilizopita),'mid'}"""
     from sqlalchemy import text
@@ -234,7 +249,19 @@ def build_examples(engine, since):
     with engine.connect() as cx:
         keys = [r[0] for r in cx.execute(text(
             'SELECT DISTINCT ev_key FROM live_snapshot WHERE bucket = 9999 AND created >= :s'), {'s': since}).fetchall()]
-    log('mechi zenye FT: %d' % len(keys))
+    # HATUA 5d: mechi za live_snapshot zisizo na picha ya FT lakini zipo kwenye hist_events (matokeo ya mwisho yanatoka huko)
+    extra, have = [], set(keys)
+    try:
+        with engine.connect() as cx:
+            extra = [r[0] for r in cx.execute(text(
+                'SELECT DISTINCT s.ev_key FROM live_snapshot s JOIN hist_events h ON h.ev_key = s.ev_key '
+                'WHERE s.bucket <> 9999 AND s.created >= :s'), {'s': since}).fetchall() if r[0] not in have]
+    except Exception as e:
+        log('FT kutoka hist_events imeshindwa (%s: %s) - natumia picha za FT pekee' % (type(e).__name__, e))
+        extra = []
+    extra_set = set(extra)
+    keys = keys + extra
+    log('mechi zenye FT: %d (picha ya FT %d, kutoka hist_events %d)' % (len(keys), len(keys) - len(extra), len(extra)))
     examples, used = [], 0
     for mi, key in enumerate(keys):
         if out_of_time(0.25):
@@ -252,6 +279,11 @@ def build_examples(engine, since):
                 continue
             if payload:
                 snaps.append((int(mn or 0), b, sh_, sa_, payload, created))
+        if not ft and key in extra_set and snaps:
+            with engine.connect() as cx:
+                hr = cx.execute(text('SELECT payload FROM hist_events WHERE ev_key = :k'), {'k': key}).fetchone()
+            slim = unpack(hr[0]) if hr else {}
+            ft = ft_from_hist(slim) if slim else None
         if not ft or not snaps:
             continue
         fin = final_outcome(ft)
