@@ -1,57 +1,84 @@
 HomeTeam,AwayTeam,match_date,market,probability_%,pro_tier,real_odds,ev_%,league
+Nott'M Forest,Everton,2026-12-20 00:00:00,away_win,42.5,PRO_STRONG,3.7,57.2,E0
 Hoffenheim,Bayern Munich,2026-12-13 00:00:00,home_win,26.0,PRO_STRONG,5.5,43.0,D1
-Nott'M Forest,Everton,2026-12-20 00:00:00,away_win,43.1,PRO_STRONG,3.25,40.1,E0
-Liverpool,Tottenham,2026-12-19 00:00:00,away_win,32.9,PRO_STRONG,4.2,38.2,E0
-Alverca,Moreirense,2026-12-07 00:00:00,away_win,31.2,PRO_STRONG,4.33,35.1,P1
-Paok,Panathinaikos,2026-12-13,dc_12,98.3,PRO_STRONG,1.33,30.7,G1
-Paok,Panathinaikos,2026-12-13 00:00:00,away_win,52.9,PRO_STRONG,2.45,29.6,G1
-Espanol,Celta,2026-12-14 00:00:00,home_win,50.6,PRO_STRONG,2.55,29.0,SP1
-Arsenal,Bournemouth,2026-12-13,dc_x2,55.4,PRO_STRONG,2.3,27.4,E0
+Paok,Panathinaikos,2026-12-13,dc_12,96.9,PRO_STRONG,1.33,28.9,G1
+Espanol,Celta,2026-12-14 00:00:00,home_win,50.1,PRO_STRONG,2.55,27.8,SP1
+Paok,Panathinaikos,2026-12-13 00:00:00,away_win,53.1,PRO_STRONG,2.38,26.4,G1
+Gaziantep,Besiktas,2026-12-14 00:00:00,home_win,21.5,PRO_STRONG,5.75,23.6,T1
+Brentford,Newcastle,2026-12-19 00:00:00,away_win,30.6,PRO_STRONG,4.0,22.4,E0
+Waasland-Beveren,Cercle Brugge,2026-12-12,dc_x2,75.1,PRO_STRONG,1.62,21.7,B1
+Alanyaspor,Samsunspor,2026-12-12 00:00:00,away_win,44.9,PRO_STRONG,2.7,21.2,T1
+Sunderland,Nott'M Forest,2026-12-13 00:00:00,away_win,51.5,PRO_STRONG,2.35,21.0,E0
 Nice,Lens,2026-12-12 00:00:00,away_win,44.4,PRO_STRONG,2.7,19.9,F1
-Brentford,Newcastle,2026-12-19 00:00:00,away_win,30.5,PRO_STRONG,3.9,19.0,E0
-Sunderland,Nott'M Forest,2026-12-13 00:00:00,away_win,51.4,PRO_STRONG,2.3,18.2,E0
 Fc Koln,Rb Leipzig,2026-12-12 00:00:00,home_win,32.7,PRO_STRONG,3.6,17.7,D1
 Angers,Strasbourg,2026-12-12 00:00:00,home_win,28.6,PRO_STRONG,4.1,17.3,F1
-Hibernian,Rangers,2026-12-07 00:00:00,home_win,23.0,PRO_STRONG,5.0,15.0,SC0
-Lecce,Sassuolo,2026-12-12,dc_x2,76.4,PRO_STRONG,1.5,14.6,I1
-Blackburn,Norwich,2026-12-08,dc_1x,67.2,PRO_STRONG,1.7,14.2,E1
+Liverpool,Tottenham,2026-12-19 00:00:00,away_win,28.5,PRO_STRONG,4.1,16.8,E0
+Lecce,Sassuolo,2026-12-12,dc_x2,76.0,PRO_STRONG,1.53,16.3,I1
+Kifisia,Atromitos,2026-12-19 00:00:00,away_win,36.2,PRO_STRONG,3.2,15.8,G1
+Kortrijk,Lommel SK,2026-12-12,dc_x2,69.3,PRO_STRONG,1.67,15.7,B1
 Bolton,Wrexham,2026-12-11,dc_1x,68.2,PRO_STRONG,1.67,13.9,E1
 Qpr,Wolves,2026-12-08,dc_1x,69.9,PRO_STRONG,1.62,13.2,E1
-Paderborn,Elversberg,2026-12-12,dc_x2,66.6,PRO_STRONG,1.67,11.2,D1
-Hearts,Motherwell,2026-12-13,home_win,70.7,PRO_STRONG,1.57,11.0,SC0
-Kifisia,Ofi Crete,2026-12-14 00:00:00,away_win,40.8,PRO_STRONG,2.7,10.2,G1
-Ipswich,Newcastle,2026-12-12,away_win,56.3,PRO_STRONG,1.95,9.8,E0
+Levante,Alaves,2026-12-12,goals_over_25,58.9,PRO_MEDIUM,1.91,12.5,SP1
+Levadeiakos,Asteras Tripolis,2026-12-12 00:00:00,away_win,35.1,PRO_STRONG,3.2,12.3,G1
+Blackburn,Norwich,2026-12-08,dc_1x,66.0,PRO_STRONG,1.7,12.2,E1
+Kifisia,Ofi Crete,2026-12-14 00:00:00,away_win,36.0,PRO_STRONG,3.1,11.6,G1
+Elversberg,Hamburg,2026-12-19,dc_x2,61.8,PRO_STRONG,1.8,11.2,D1
+La Coruna,Ath Bilbao,2026-12-13,goals_over_25,58.2,PRO_MEDIUM,1.91,11.2,SP1
+Levadeiakos,Asteras Tripolis,2026-12-12,goals_over_15,74.1,PRO_MEDIUM,1.5,11.1,G1
+Nice,Lens,2026-12-12,goals_over_25,66.5,PRO_MEDIUM,1.67,11.1,F1
+RAAL La Louviere,Antwerp,2026-12-12,dc_x2,68.2,PRO_STRONG,1.62,10.5,B1
+Hearts,Motherwell,2026-12-13,home_win,70.4,PRO_STRONG,1.57,10.5,SC0
+Ipswich,Newcastle,2026-12-12,away_win,56.6,PRO_STRONG,1.95,10.4,E0
+Parma,Fiorentina,2026-12-13 00:00:00,home_win,24.5,PRO_STRONG,4.5,10.3,I1
+Ath Madrid,Valencia,2026-12-13,goals_over_25,63.5,PRO_MEDIUM,1.73,9.9,SP1
+Alaves,Elche,2026-12-20,goals_over_25,57.4,PRO_MEDIUM,1.91,9.6,SP1
 Auxerre,Toulouse,2026-12-11,away_win,59.9,PRO_STRONG,1.83,9.6,F1
-Parma,Fiorentina,2026-12-13 00:00:00,home_win,24.3,PRO_STRONG,4.5,9.3,I1
-Dundee United,St Mirren,2026-12-12,home_win,64.2,PRO_STRONG,1.7,9.1,SC0
-Utrecht,For Sittard,2026-12-12,dc_1x,85.0,PRO_STRONG,1.28,8.8,N1
+Genk,Oud-Heverlee Leuven,2026-12-11,home_win,71.5,PRO_STRONG,1.53,9.4,B1
+Genk,Oud-Heverlee Leuven,2026-12-11,dc_12,91.1,PRO_STRONG,1.2,9.3,B1
+Gent,St Truiden,2026-12-13,dc_x2,67.4,PRO_STRONG,1.62,9.2,B1
+Roma,Juventus,2026-12-19,home_win,57.5,PRO_STRONG,1.9,9.2,I1
+Sassuolo,Parma,2026-12-19,home_win,62.2,PRO_STRONG,1.75,8.9,I1
 Groningen,Feyenoord,2026-12-13,away_win,56.9,PRO_STRONG,1.91,8.7,N1
-Alverca,Moreirense,2026-12-07,dc_12,81.6,PRO_STRONG,1.33,8.5,P1
-Zwolle,Excelsior,2026-12-12,dc_1x,77.4,PRO_STRONG,1.4,8.4,N1
+Mechelen,St. Gilloise,2026-12-13,btts,56.8,PRO_MEDIUM,1.91,8.5,B1
+Valencia,Espanol,2026-12-19,dc_x2,65.0,PRO_STRONG,1.67,8.5,SP1
+Lyon,Marseille,2026-12-13,goals_over_25,64.9,PRO_MEDIUM,1.67,8.4,F1
+Zwolle,Excelsior,2026-12-12,dc_1x,77.3,PRO_STRONG,1.4,8.2,N1
 Willem Ii,Den Haag,2026-12-13,dc_1x,70.6,PRO_STRONG,1.53,8.0,N1
 Wrexham,Charlton,2026-12-08,goals_over_15,81.2,PRO_MEDIUM,1.33,8.0,E1
-Levante,Alaves,2026-12-12,goals_over_25,56.5,PRO_MEDIUM,1.91,7.9,SP1
-Napoli,Milan,2026-12-13 00:00:00,home_win,47.9,PRO_STRONG,2.25,7.8,I1
-Elche,Sevilla,2026-12-11 00:00:00,home_win,34.7,PRO_STRONG,3.1,7.6,SP1
-Willem Ii,Den Haag,2026-12-13,dc_x2,74.5,PRO_STRONG,1.44,7.3,N1
-Nice,Lens,2026-12-12,goals_over_25,63.9,PRO_MEDIUM,1.67,6.7,F1
+Paderborn,Elversberg,2026-12-12,dc_x2,66.5,PRO_STRONG,1.62,7.7,D1
+Willem Ii,Den Haag,2026-12-13,dc_x2,74.7,PRO_STRONG,1.44,7.6,N1
+Napoli,Milan,2026-12-13 00:00:00,home_win,47.8,PRO_STRONG,2.25,7.5,I1
+Kortrijk,Lommel SK,2026-12-12,dc_1x,78.5,PRO_STRONG,1.36,6.8,B1
+Corum,Amedspor,2026-12-11,dc_1x,71.1,PRO_STRONG,1.5,6.6,T1
 Fc Koln,Rb Leipzig,2026-12-12,dc_12,86.8,PRO_STRONG,1.22,5.9,D1
-Ath Madrid,Valencia,2026-12-13,goals_over_15,86.5,PRO_MEDIUM,1.22,5.5,SP1
-Charlton,Swansea,2026-12-12,goals_over_15,77.6,PRO_MEDIUM,1.36,5.5,E1
-Hearts,Motherwell,2026-12-13,dc_12,87.9,PRO_STRONG,1.2,5.5,SC0
+Falkirk,Aberdeen,2026-12-12,dc_12,82.7,PRO_STRONG,1.28,5.9,SC0
+Ath Madrid,Valencia,2026-12-13,goals_over_15,86.6,PRO_MEDIUM,1.22,5.7,SP1
+Juventus,Monza,2026-12-14,home_win,75.5,PRO_STRONG,1.4,5.7,I1
 Paris Sg,Paris FC,2026-12-12,home_win,75.3,PRO_STRONG,1.4,5.4,F1
-Juventus,Monza,2026-12-14,home_win,74.2,PRO_STRONG,1.42,5.4,I1
-Kasimpasa,Goztep,2026-12-07,goals_over_25,60.1,PRO_MEDIUM,1.75,5.2,T1
-Sunderland,Nott'M Forest,2026-12-13,dc_x2,77.3,PRO_STRONG,1.36,5.1,E0
-Ath Madrid,Valencia,2026-12-13,goals_over_25,60.5,PRO_MEDIUM,1.73,4.7,SP1
-La Coruna,Ath Bilbao,2026-12-13,goals_over_25,54.8,PRO_MEDIUM,1.91,4.7,SP1
+Charlton,Swansea,2026-12-12,goals_over_15,77.5,PRO_MEDIUM,1.36,5.4,E1
+Torino,Cagliari,2026-12-20 00:00:00,home_win,50.2,PRO_STRONG,2.1,5.4,I1
+Kocaelispor,Genclerbirligi,2026-12-13,home_win,58.4,PRO_STRONG,1.8,5.1,T1
+Frosinone,Lazio,2026-12-18,dc_x2,75.0,PRO_STRONG,1.4,5.0,I1
+Sunderland,Nott'M Forest,2026-12-13,dc_x2,77.1,PRO_STRONG,1.36,4.9,E0
+Venezia,Monza,2026-12-20,dc_x2,64.5,PRO_STRONG,1.62,4.5,I1
 Lincoln,Stoke,2026-12-09,dc_1x,66.5,PRO_STRONG,1.57,4.4,E1
-Hibernian,Rangers,2026-12-07,goals_over_25,64.3,PRO_MEDIUM,1.62,4.2,SC0
+RAAL La Louviere,Antwerp,2026-12-12,goals_over_15,81.5,PRO_MEDIUM,1.28,4.3,B1
+Hearts,Motherwell,2026-12-13,dc_12,86.8,PRO_STRONG,1.2,4.2,SC0
 Auxerre,Toulouse,2026-12-11,dc_12,81.3,PRO_STRONG,1.28,4.1,F1
-Udinese,Frosinone,2026-12-11,dc_x2,76.5,PRO_STRONG,1.36,4.0,I1
+Kilmarnock,Dundee,2026-12-12,goals_over_25,66.3,PRO_MEDIUM,1.57,4.1,SC0
 Ath Madrid,Valencia,2026-12-13,dc_12,88.8,PRO_STRONG,1.17,3.9,SP1
+Erzurum Bb,Kasimpasa,2026-12-12,dc_1x,72.1,PRO_STRONG,1.44,3.8,T1
+Alaves,Elche,2026-12-20,goals_over_15,81.0,PRO_MEDIUM,1.28,3.7,SP1
 Hoffenheim,Bayern Munich,2026-12-13,dc_12,87.9,PRO_STRONG,1.18,3.7,D1
-Alverca,Moreirense,2026-12-07,goals_over_15,77.7,PRO_MEDIUM,1.33,3.3,P1
+Hearts,Motherwell,2026-12-13,goals_over_25,69.1,PRO_MEDIUM,1.5,3.6,SC0
+Corum,Amedspor,2026-12-11,goals_over_25,59.9,PRO_MEDIUM,1.73,3.6,T1
+Freiburg,Stuttgart,2026-12-20,goals_over_25,69.1,PRO_MEDIUM,1.5,3.6,D1
+Udinese,Frosinone,2026-12-11,dc_x2,76.0,PRO_STRONG,1.36,3.4,I1
 Levante,Alaves,2026-12-12,goals_over_15,80.6,PRO_MEDIUM,1.28,3.2,SP1
-Sevilla,Malaga,2026-12-07,goals_over_15,82.2,PRO_MEDIUM,1.25,2.8,SP1
-Leeds,Fulham,2026-12-19,goals_over_15,80.2,PRO_MEDIUM,1.28,2.7,E0
+Paris Sg,Paris FC,2026-12-12,goals_over_25,68.7,PRO_MEDIUM,1.5,3.0,F1
+La Coruna,Ath Bilbao,2026-12-13,goals_over_15,79.2,PRO_MEDIUM,1.3,3.0,SP1
+Leeds,Fulham,2026-12-19,goals_over_15,77.3,PRO_MEDIUM,1.33,2.8,E0
+Stoke,West Brom,2026-12-12,goals_over_15,77.3,PRO_MEDIUM,1.33,2.8,E1
+Mainz,Freiburg,2026-12-13,dc_12,80.2,PRO_STRONG,1.28,2.7,D1
+West Brom,Cardiff,2026-12-08,dc_1x,87.7,PRO_STRONG,1.17,2.6,E1
+Waasland-Beveren,Cercle Brugge,2026-12-12,goals_over_15,85.4,PRO_MEDIUM,1.2,2.5,B1
