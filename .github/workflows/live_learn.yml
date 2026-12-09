@@ -2,6 +2,7 @@
 # HATUA 4B-4D: LIVE MODEL INAJIFUNZA YENYEWE KILA SIKU.
 # Inasoma live_snapshot kutoka database, inajifunza vigezo + calibration, na kuchapisha data/live_params.json
 # TU kama vipya vinashinda vya sasa kwenye mechi za karibuni (kinga). Data ikiwa haitoshi, hakuna kinachobadilika.
+# Anzisha kwa "Run workflow" (kimbio kipya). Usitumie "Re-run jobs": inatumia commit ya zamani na husababisha mgongano wa faili.
 
 name: Live Learn
 
@@ -71,8 +72,12 @@ jobs:
           for f in data/live_params.json data/live_learn_report.json shadow/live_learn_log.csv; do if [ -f "$f" ]; then git add "$f" || true; fi; done
           git diff --staged --quiet && echo "hakuna mabadiliko" && exit 0
           git commit -m "Live learn $(date -u +'%Y-%m-%d %H:%M UTC')"
+          # Dec 8 2026: faili hizi huzalishwa na script (si za kuandikwa kwa mkono). Kukiwa na mgongano (mfano "Re-run jobs" inayotumia commit ya zamani),
+          # data mpya ya kimbio hili inashinda (-X theirs wakati wa rebase) badala ya kushindwa.
           for i in 1 2 3 4 5; do
-            git pull --rebase && git push && exit 0
+            git fetch origin "${GITHUB_REF_NAME}"
+            if git rebase -X theirs "origin/${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
             sleep 5
           done
           echo "::error::push imeshindwa mara 5"
