@@ -1,6 +1,6 @@
 target_odds,n_legs,legs,combined_odds,combined_prob_%
-2,2,Hull vs Tottenham: dc_12 @1.28 + Lille vs Strasbourg: dc_12 @1.25,1.6,83.8
-3,5,Ajax vs Cambuur: dc_1x @1.10 + Genk vs Oud-Heverlee Leuven: dc_12 @1.20 + Toulouse vs Angers: dc_1x @1.14 + Lille vs Strasbourg: dc_12 @1.25 + Nott'M Forest vs Everton: dc_12 @1.33,2.5,66.3
-5,6,Telstar vs Willem Ii: dc_12 @1.25 + Fiorentina vs Bologna: dc_12 @1.30 + Man City vs Chelsea: dc_12 @1.18 + Genclerbirligi vs Corum: dc_1x @1.60 + Betis vs Racing Santander: dc_1x @1.08 + Lille vs Strasbourg: dc_12 @1.25,4.14,43.6
-7,6,Cambuur vs Groningen: dc_x2 @1.36 + Genclerbirligi vs Corum: dc_1x @1.60 + Hull vs Tottenham: dc_12 @1.28 + Ofi Crete vs Kalamata: dc_12 @1.33 + Porto vs Estrela: dc_1x @1.04 + Volos Nfc vs Levadeiakos: dc_x2 @1.53,5.89,30.0
-10,5,Waregem vs Standard: dc_x2 @1.50 + Lorient vs Lille: dc_x2 @1.36 + Kifisia vs Ofi Crete: dc_x2 @1.67 + Levadeiakos vs Asteras Tripolis: dc_x2 @1.62 + Volos Nfc vs Levadeiakos: dc_x2 @1.53,8.44,19.1
+2,2,Hull vs Tottenham: dc_12 @1.28 + Lille vs Strasbourg: dc_12 @1.28,1.64,85.7
+3,2,Kalamata vs Panetolikos: dc_x2 @1.83 + Nott'M Forest vs Everton: dc_12 @1.33,2.43,66.9
+5,4,Venezia vs Monza: dc_x2 @1.62 + Club Brugge vs Westerlo: dc_1x @1.06 + Olympiakos vs Aek: dc_12 @1.28 + Kalamata vs Panetolikos: dc_x2 @1.83,4.02,40.4
+7,6,Genoa vs Udinese: dc_1x @1.30 + Volos Nfc vs Levadeiakos: dc_x2 @1.53 + Heerenveen vs Go Ahead Eagles: dc_12 @1.22 + Nott'M Forest vs Everton: dc_12 @1.33 + Frosinone vs Lazio: dc_x2 @1.44 + Arsenal vs Man United: dc_12 @1.22,5.67,31.7
+10,6,Nott'M Forest vs Everton: dc_12 @1.33 + Genclerbirligi vs Corum: dc_1x @1.60 + Sunderland vs Crystal Palace: dc_12 @1.36 + Kalamata vs Panetolikos: dc_x2 @1.83 + Lecce vs Sassuolo: dc_x2 @1.50 + Heerenveen vs Go Ahead Eagles: dc_12 @1.22,9.69,22.6
