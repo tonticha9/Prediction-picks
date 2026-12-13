@@ -1,138 +1,118 @@
 {
  "calib": {
-  "1h_away_win@m": [
-   1.026,
-   0.124
+  "1h_goals_over_1.5": [
+   1.139,
+   -0.0
   ],
-  "1h_btts_yes@m": [
-   1.0537,
-   -0.0977
+  "2h_btts_yes": [
+   1.1893,
+   0.0556
   ],
-  "1h_draw": [
-   0.9559,
-   -0.1493
+  "2h_btts_yes@l": [
+   1.1174,
+   -0.0204
   ],
-  "1h_draw@e": [
-   0.9482,
-   -0.144
+  "2h_draw": [
+   0.9436,
+   0.1829
   ],
-  "1h_draw@m": [
-   0.9645,
-   -0.1376
+  "2h_goals_over_0.5": [
+   0.9297,
+   -0.1418
   ],
-  "1h_goals_over_0.5": [
-   0.9353,
-   0.1944
+  "2h_goals_over_1.5": [
+   1.2075,
+   0.0193
   ],
-  "1h_goals_over_0.5@e": [
-   0.9888,
-   0.1702
+  "2h_home_goals_over_0.5": [
+   1.1102,
+   -0.0863
   ],
-  "1h_goals_over_0.5@m": [
-   0.8868,
-   0.125
+  "2h_home_win@l": [
+   1.0828,
+   -0.0534
   ],
-  "2h_goals_over_2.5@e": [
-   0.9645,
-   0.0533
+  "away_goals_over_0.5": [
+   0.8267,
+   0.0126
   ],
-  "2h_goals_over_2.5@m": [
-   1.1485,
-   0.2118
+  "btts_yes": [
+   1.1081,
+   -0.1551
   ],
-  "2h_home_goals_over_0.5@l": [
-   1.0813,
-   0.1149
+  "goal_next_10min": [
+   1.0814,
+   -0.0178
   ],
-  "away_goals_over_2.5@l": [
-   1.0111,
-   -0.2162
+  "goals_over_1.5": [
+   1.0322,
+   0.0894
   ],
-  "goal_next_10min@e": [
-   0.9335,
-   0.0087
+  "home_goals_over_0.5": [
+   1.0632,
+   -0.2628
   ],
-  "goal_next_10min@l": [
-   1.1013,
-   0.0145
+  "home_goals_over_1.5": [
+   1.2838,
+   0.1529
   ],
-  "goals_over_0.5@l": [
-   1.0693,
-   0.2195
-  ],
-  "goals_over_2.5@e": [
-   0.83,
-   0.0564
-  ],
-  "goals_over_2.5@m": [
-   0.904,
-   0.0107
-  ],
-  "goals_over_3.5@e": [
-   0.8219,
-   -0.0389
-  ],
-  "goals_over_4.5@l": [
-   1.1647,
-   -0.1503
-  ],
-  "home_goals_over_0.5@l": [
-   0.9921,
-   0.2307
+  "next_goal_away": [
+   1.2037,
+   -0.0965
   ],
   "next_goal_away@l": [
-   1.2906,
-   0.1694
+   1.1547,
+   -0.1123
   ],
   "next_goal_home": [
-   1.1801,
-   0.0593
+   1.115,
+   0.0509
   ],
   "next_goal_home@l": [
-   1.2556,
-   0.1965
+   1.1067,
+   0.0546
   ],
-  "next_goal_home@m": [
-   1.2051,
-   0.0185
+  "no_more_goals": [
+   1.0283,
+   0.2218
   ],
   "no_more_goals@l": [
-   1.2588,
-   0.1098
+   1.1772,
+   0.1603
   ]
  },
- "generated": "2026-12-10 18:42:31",
- "matches": 720,
+ "generated": "2026-12-13 18:07:19",
+ "matches": 77,
  "params": {
   "bayes_hi": 1.6,
-  "bayes_k": 12.34512,
+  "bayes_k": 14.0756,
   "bayes_lo": 0.65,
-  "cnt_ramp": 1.0,
-  "cnt_share_1h": 0.48,
+  "cnt_ramp": 1.07,
+  "cnt_share_1h": 0.4625,
   "corner_a": 6.0,
   "dur_1h": 47.0,
   "dur_2h": 49.0,
   "fav_trail": 0.5,
   "late_boost": 0.7,
   "late_start": 60.0,
-  "lead_dn": 0.03,
-  "miss_zero_w": 0.6,
-  "mom_beta": 0.12,
+  "lead_dn": 0.065,
+  "miss_zero_w": 0.725,
+  "mom_beta": 0.18,
   "mom_min": 6.0,
   "mom_window": 15.0,
   "prior_la": 1.15,
   "prior_lh": 1.45,
   "prior_w": 0.15,
-  "ramp": 1.12,
-  "red_opp": 1.32,
-  "red_own": 0.6575,
-  "share_1h": 0.4325,
-  "threat_beta": 0.2,
+  "ramp": 1.06,
+  "red_opp": 1.4075,
+  "red_own": 0.745,
+  "share_1h": 0.4475,
+  "threat_beta": 0.125,
   "threat_clip": 0.8,
-  "threat_k": 5.5,
+  "threat_k": 4.18399,
   "threat_warm": 25.0,
-  "trail_up": 0.095,
-  "yellow_a": 3.0
+  "trail_up": 0.0425,
+  "yellow_a": 4.44668
  },
  "version": 2
 }
