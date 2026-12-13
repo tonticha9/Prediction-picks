@@ -29,7 +29,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install pandas numpy scipy scikit-learn kaggle
+        run: pip install pandas numpy scipy scikit-learn kaggle six
 
       - name: Download history (Kaggle dataset, storage only)
         env:
@@ -38,7 +38,8 @@ jobs:
           KAGGLE_DATASET_SLUG: ${{ secrets.KAGGLE_DATASET_SLUG }}
         run: |
           mkdir -p kaggle_dataset
-          kaggle datasets download -d "$KAGGLE_DATASET_SLUG" -p kaggle_dataset --unzip
+          SLUG="${KAGGLE_DATASET_SLUG:-$KAGGLE_USERNAME/historical-complete-no-gap}"
+          kaggle datasets download -d "$SLUG" -p kaggle_dataset --unzip
           ls -la kaggle_dataset
 
       - name: Build NOTE
