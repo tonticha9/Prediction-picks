@@ -224,7 +224,7 @@ SF = {'g': 'magoli wanayofunga', 'ht': 'magoli ya kipindi cha 1 wanayofunga', 'c
 SA = {'g': 'magoli wanayofungwa', 'ht': 'magoli ya kipindi cha 1 wanayofungwa', 'cor': 'corners wanazoruhusu', 'yel': 'kadi za njano wanazopewa wapinzani', 'red': 'kadi nyekundu wanazopewa wapinzani',
       'sot': 'mashuti yaliyolenga lango wanayoruhusu', 'sh': 'mashuti wanayoruhusu', 'fou': 'faulo wanazofanyiwa'}
 SD = {'g_f': 'magoli wanayofunga', 'g_a': 'magoli wanayofungwa', 'cor_f': 'corners wanazopata', 'yel_f': 'kadi za njano', 'sot_f': 'mashuti yaliyolenga lango', 'pts': 'pointi', 'btts': 'mechi za BTTS', 'o25': 'mechi za Over 2.5'}
-GN = {'mizani_nguvu': 'Mizani ya nguvu za timu', 'form_goli_matokeo': 'Form ya karibuni', 'poisson': 'Hesabu ya magoli kutokana na nguvu za timu', 'ligi': 'Mtindo wa ligi', 'refa': 'Refa',
+GN = {'mizani_nguvu': 'Mizani ya nguvu za timu', 'form_goli_matokeo': 'Form ya karibuni', 'poisson': 'Makadirio kutokana na nguvu za timu', 'ligi': 'Mtindo wa ligi', 'refa': 'Refa',
       'corners': 'Corners', 'kadi_faulo': 'Kadi na faulo', 'risasi': 'Mashuti', 'mapumziko_uzoefu': 'Mapumziko na uzoefu'}
 POIS = {'pois_home': 'ushindi wa {H}', 'pois_draw': 'sare', 'pois_away': 'ushindi wa {A}', 'pois_o15': 'magoli 2+', 'pois_o25': 'magoli 3+', 'pois_o35': 'magoli 4+', 'pois_o45': 'magoli 5+', 'pois_btts': 'timu zote kufunga'}
 
@@ -342,11 +342,11 @@ class Engine:
         if c == 'h_elo': return f"{H}: nguvu (Elo) {v:.0f}, {L}"
         if c == 'a_elo': return f"{A}: nguvu (Elo) {v:.0f}, {L}"
         if c == 'elo_diff': return f"Tofauti ya nguvu (Elo) {H} dhidi ya {A}: {v:+.0f}, {L}"
-        if c == 'elo_abs': return f"Ukubwa wa tofauti ya nguvu (Elo): {v:.0f}, {L}"
+        if c == 'elo_abs': return f"Tofauti ya nguvu (Elo) kati ya timu ni {v:.0f}, {'kubwa' if p >= 50 else 'ndogo'} kuliko {max(p, 100 - p):.0f}% ya mechi nyingine"
         m = re.match(r'^(absdiff|diff)_(.+)_r10$', c)
         if m:
             k, s = m.groups(); nm = SD.get(s, s)
-            return (f"Tofauti ya {nm} kati ya {H} na {A}: {v:+.2f} ({H if v >= 0 else A} wako juu)" if k == 'diff' else f"Ukubwa wa tofauti ya {nm} kati ya timu: {v:.2f}, {L}")
+            return (f"Tofauti ya {nm} kati ya {H} na {A}: {v:+.2f} ({H if v >= 0 else A} wako juu)" if k == 'diff' else f"Tofauti ya {nm} kati ya timu ni {v:.2f}, {'kubwa' if self.pct(c, v) >= 50 else 'ndogo'} kuliko {max(self.pct(c, v), 100 - self.pct(c, v)):.0f}% ya mechi nyingine")
         AV = {'lam_tot': ('goals', 'magoli kwa mechi nzima', 'magoli'), 'lam_cor_tot': ('cor', 'corners kwa mechi nzima', 'corners'),
               'lam_yel_tot': ('yel', 'kadi za njano kwa mechi nzima', 'kadi za njano'), 'lam_sot_tot': ('sot', 'mashuti yaliyolenga lango kwa mechi nzima', 'mashuti yaliyolenga lango'),
               'lam_h': ('hg', f'magoli ya {H}', 'magoli'), 'lam_a': ('ag', f'magoli ya {A}', 'magoli')}
@@ -357,7 +357,7 @@ class Engine:
         if c in POIS: return f"Hesabu ya magoli (kutokana na nguvu za timu) inaonyesha {POIS[c].format(H=H, A=A)} kwa {100*v:.0f}%, {L}"
         LG = {'lg_tot': 'magoli kwa mechi kwenye ligi', 'lg_home': 'magoli ya nyumbani kwenye ligi', 'lg_btts': 'asilimia ya BTTS kwenye ligi', 'lg_o25': 'asilimia ya Over 2.5 kwenye ligi',
               'lg_cor': 'corners kwa mechi kwenye ligi', 'lg_yel': 'kadi za njano kwa mechi kwenye ligi', 'lg_sot': 'mashuti yaliyolenga lango kwa mechi kwenye ligi'}
-        if c in LG: return f"Mtindo wa ligi: {LG[c]} = {v:.2f}, {L}"
+        if c in LG: return f"{LG[c]} = {v:.2f}, {L}"
         RF = {'ref_yel': 'kadi za njano', 'ref_red': 'kadi nyekundu', 'ref_fou': 'faulo', 'ref_g': 'magoli', 'ref_cor': 'corners'}
         if c in RF: return f"Wastani wa {RF[c]} kwenye mechi za refa huyu: {v:.2f}, {L}"
         if c.endswith('_rest'): return f"{H if c[0] == 'h' else A}: siku za mapumziko {v:.0f}, {L}"
@@ -365,7 +365,8 @@ class Engine:
 
     def reasons(self, m, t, H, A, lg, used, k=2):
         xr = self.XT[t:t + 1]; clf = self.MODEL[m][0]; z0 = float(clf.decision_function(xr)[0]); r = self.rel(m)
-        ok = np.where(~np.isnan(xr[0]) & (np.abs(r) >= self.REL_MIN))[0]; ok = ok[ok != self.lgi]
+        thr = max(self.REL_MIN, 0.3 * float(np.abs(r).max()))   # sababu zinazohusiana kwa dhati na soko hili tu (zinajifunza kutoka data)
+        ok = np.where(~np.isnan(xr[0]) & (np.abs(r) >= thr))[0]; ok = ok[ok != self.lgi]
         if not len(ok): return []
         Xn = np.repeat(xr, len(ok), axis=0); Xn[np.arange(len(ok)), ok] = self.med[ok]
         d = z0 - clf.decision_function(Xn); out, sg, sb = [], set(), set()
