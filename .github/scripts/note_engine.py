@@ -316,10 +316,12 @@ class Engine:
         sel = (x >= lo) & (x <= hi) & ~np.isnan(a)
         return (float(a[sel].mean()) if sel.sum() >= 30 else None)
     def lg_avg(self, lg, key):
+        # wastani wa karibuni wa ligi (mechi 300 za mwisho), unaolingana na features za 'mtindo wa ligi'
         k = (lg, key)
         if k not in self._lgavg:
-            a = self.act[key].values[self.tr]; m = self.df['league'].values[self.tr] == lg
-            self._lgavg[k] = float(np.nanmean(a[m])) if m.sum() >= 30 else float(np.nanmean(a))
+            ix = self.tr[self.df['league'].values[self.tr] == lg][-300:]
+            a = self.act[key].values[ix] if len(ix) >= 30 else self.act[key].values[self.tr][-3000:]
+            self._lgavg[k] = float(np.nanmean(a))
         return self._lgavg[k]
     def rel(self, m):
         if m not in self._rel:
