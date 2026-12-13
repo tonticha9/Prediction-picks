@@ -1,0 +1,63 @@
+name: NOTE Engine
+
+# Inatengeneza data/notes.json (NOTE za mechi zijazo) kutoka historia + predictions.csv.
+# Haibadilishi picks wala value bets. Inaendeshwa baada ya "Nightly Predictions", au kwa mkono.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Nightly Predictions"]
+    types: [completed]
+  schedule:
+    - cron: "30 4 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: note-engine
+  cancel-in-progress: false
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install pandas numpy scipy scikit-learn kaggle
+
+      - name: Download history (Kaggle dataset, storage only)
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_DATASET_SLUG: ${{ secrets.KAGGLE_DATASET_SLUG }}
+        run: |
+          mkdir -p kaggle_dataset
+          kaggle datasets download -d "$KAGGLE_DATASET_SLUG" -p kaggle_dataset --unzip
+          ls -la kaggle_dataset
+
+      - name: Build NOTE
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          HIST=$(ls kaggle_dataset/*.csv | head -1)
+          V8=""
+          [ -f data/predictions_v8.csv ] && V8="--v8 data/predictions_v8.csv"
+          python .github/scripts/note_engine.py --mode prod --hist "$HIST" --pred data/predictions.csv $V8 --out data
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/notes.json data/notes_report.json
+          if git diff --cached --quiet; then echo "Hakuna mabadiliko"; exit 0; fi
+          git commit -m "NOTE engine: notes.json"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push && break
+            sleep 5
+          done
