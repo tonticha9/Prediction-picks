@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-13T20:01:02+00:00",
+ "generated_at": "2026-12-13T20:10:28+00:00",
  "fixtures_in_predictions": 342,
  "notes_written": 273,
  "skipped_name_mismatch": [
@@ -50,5 +50,5 @@
  "skipped_no_history": [],
  "models": 73,
  "train_matches": 50036,
- "seconds": 268
+ "seconds": 218
 }
