@@ -82,7 +82,24 @@ def make_fixtures(raw, pred_path):
     return fx, skipped
 
 # ------------------------------------------------------------------ 2) features (kutoka historia ghafi; za kila mechi zinatumia mechi za KABLA tu)
-def build(df):
+def learn_elo(df, played, cut=None):
+    """Hujifunza K na faida ya nyumbani ya Elo kutoka data (kosa dogo zaidi la makadirio), hakuna namba ya mkono."""
+    d = df[played]
+    if cut is not None: d = d[d['Date'] < cut]
+    H, A = d['HomeTeam'].values, d['AwayTeam'].values; hg, ag = d['FTHG'].values, d['FTAG'].values
+    res = np.where(hg > ag, 1.0, np.where(hg == ag, 0.5, 0.0)); gd = np.log1p(np.abs(hg - ag)); n = len(d); st = int(n * 0.4); best = (9e9, 20.0, 60.0)
+    for k in (10, 15, 20, 25, 30, 40):
+        for hf in (30, 60, 90):
+            elo, err, cnt = {}, 0.0, 0
+            for i in range(n):
+                eh, ea = elo.get(H[i], 1500.0), elo.get(A[i], 1500.0); e = 1 / (1 + 10 ** (-(eh + hf - ea) / 400))
+                if i >= st: err += (res[i] - e) ** 2; cnt += 1
+                dl = k * (1 + 0.5 * gd[i]) * (res[i] - e); elo[H[i]] = eh + dl; elo[A[i]] = ea - dl
+            if cnt and err / cnt < best[0]: best = (err / cnt, float(k), float(hf))
+    log(f"Elo imejifunza kutoka data: K={best[1]:.0f}, faida ya nyumbani={best[2]:.0f} (kosa {best[0]:.4f})")
+    return best[1], best[2]
+
+def build(df, elo_k=20.0, hfa=60.0):
     ST = {'g': ('FTHG', 'FTAG'), 'ht': ('HTHG', 'HTAG'), 'cor': ('HC', 'AC'), 'yel': ('HY', 'AY'), 'red': ('HR', 'AR'),
           'sot': ('HST', 'AST'), 'sh': ('HS', 'AS'), 'fou': ('HF', 'AF')}
     has_goals = (df['FTHG'].notna() & df['FTAG'].notna()).values
@@ -109,9 +126,9 @@ def build(df):
     for r in dp.sort_values(['Date', 'mid'])[['mid', 'HomeTeam', 'AwayTeam', 'FTHG', 'FTAG']].itertuples(index=False):
         h, a = r.HomeTeam, r.AwayTeam
         eh, ea = elo.get(h, 1500.0), elo.get(a, 1500.0)
-        exp = 1 / (1 + 10 ** (-(eh + 60 - ea) / 400))
+        exp = 1 / (1 + 10 ** (-(eh + hfa - ea) / 400))
         res = 1.0 if r.FTHG > r.FTAG else (0.5 if r.FTHG == r.FTAG else 0.0)
-        d = 20 * (1 + 0.5 * np.log1p(abs(r.FTHG - r.FTAG))) * (res - exp)
+        d = elo_k * (1 + 0.5 * np.log1p(abs(r.FTHG - r.FTAG))) * (res - exp)
         elo[h], elo[a] = eh + d, ea - d
         rows.append((r.mid, h, elo[h])); rows.append((r.mid, a, elo[a]))
     S = S.merge(pd.DataFrame(rows, columns=['mid', 'team', 'elo']), on=['mid', 'team'], how='left')
@@ -256,7 +273,7 @@ class Engine:
         # ---- gain inahesabiwa KILA MARA kutoka data (mwaka wa mwisho = mtihani), hakuna faili la mkono
         lgs = df['league'].values; last = df['Date'].values[self.tr[-1]]
         hs = last - np.timedelta64(365, 'D'); tra = self.tr[dates[self.tr] < hs]; ho = self.tr[dates[self.tr] >= hs]
-        na = int(len(tra) * 0.8); self.GAIN = {}
+        na = int(len(tra) * 0.8); self.GAIN = {}; self.HO = {}; self.BAD = set(); self.TRUTH = {}
         if len(tra) > 1500 and len(ho) > 300:
             for k, m in enumerate(MK):
                 mod = fit(m, tra[:na], tra[na:])
@@ -267,7 +284,7 @@ class Engine:
                 bs = pd.Series(yv[tra][~np.isnan(yv[tra])]).groupby(lgs[tra][~np.isnan(yv[tra])]).mean(); bg = float(np.nanmean(yv[tra]))
                 b = np.array([bs.get(l, bg) for l in lgs[ho][ok]]).clip(1e-4, 1 - 1e-4); y = yv[ho][ok]; p = p.clip(1e-4, 1 - 1e-4)
                 ll = lambda q: -np.mean(y * np.log(q) + (1 - y) * np.log(1 - q))
-                self.GAIN[m] = 100 * (1 - ll(p) / ll(b))
+                self.GAIN[m] = 100 * (1 - ll(p) / ll(b)); self.HO[m] = mod
             log(f"Gain ya masoko imehesabiwa kiotomatiki (mtihani: mwaka wa mwisho, mechi {len(ho)}) | muda: {round(time.time()-T0)}s")
         elig = [m for m in MK if self.GAIN.get(m, -9 if self.GAIN else 99) >= min_gain]
         log(f"Mechi za kujifunzia: {len(self.tr)} | masoko yanayostahili NOTE: {len(elig)} kati ya {len(MK)}")
@@ -292,6 +309,41 @@ class Engine:
         self.BASEL = {}
         for i, m in enumerate(self.ms):
             s = pd.Series(Ys[:, i]).groupby(lgs[tr]).mean(); self.BASEL[m] = (s.to_dict(), float(np.nanmean(Ys[:, i])))
+        self.truth_check(ho, tra, lgs)
+
+    def truth_check(self, ho, tra, lgs):
+        """Kujikagua: mwaka wa mwisho ni mtihani. Hujifunza LIFT_MIN, huzima masoko yanayosema uongo, na kuhifadhi ripoti ya uaminifu."""
+        if not self.HO or len(ho) < 300: log("Kujikagua: data haitoshi, imerukwa"); return
+        Xh, lh = self.XA[ho], lgs[ho]; PR, BS, YY = {}, {}, {}
+        for m in self.ms:
+            if m not in self.HO or self.REP[m] != m: continue
+            clf, pl = self.HO[m]; z = clf.decision_function(Xh); PR[m] = pl.predict_proba(z.reshape(-1, 1))[:, 1] if pl is not None else 1 / (1 + np.exp(-z))
+            yv = self.YA[:, MK.index(m)]; ok = ~np.isnan(yv[tra]); sr = pd.Series(yv[tra][ok]).groupby(lgs[tra][ok]).mean(); bg = float(np.nanmean(yv[tra]))
+            BS[m] = np.array([sr.get(l, bg) for l in lh]); YY[m] = yv[ho]
+        def picks_at(t):
+            out = []
+            for m in PR:
+                ok = ~np.isnan(YY[m]) & (np.abs(PR[m] - BS[m]) >= t)
+                if ok.any(): out.append((m, PR[m][ok], BS[m][ok], YY[m][ok]))
+            return out
+        best = (-9e9, self.LIFT_MIN)
+        for t in np.arange(0.05, 0.151, 0.01):
+            P = picks_at(t); n = sum(len(x[1]) for x in P)
+            if n < 300: continue
+            e = np.concatenate([np.sign(x[1] - x[2]) * (x[3] - x[2]) for x in P]); ts = e.mean() / (e.std() / np.sqrt(len(e)) + 1e-9)
+            if ts > best[0]: best = (ts, float(round(t, 2)))
+        self.LIFT_MIN = best[1]; P = picks_at(self.LIFT_MIN)
+        for m, p, b, y in P:
+            if len(p) >= 60:
+                pb, yb = p.mean(), y.mean(); se = np.sqrt(max(pb * (1 - pb), 1e-6) / len(p))
+                if abs(pb - yb) > 2.5 * se: self.BAD.add(m)
+        T = {}
+        for kind, sg in (('inapendelewa', 1), ('tahadhari', -1)):
+            xs = [(p[np.sign(p - b) == sg], b[np.sign(p - b) == sg], y[np.sign(p - b) == sg]) for m, p, b, y in P if m not in self.BAD]
+            p_ = np.concatenate([x[0] for x in xs]) if xs else np.array([]); 
+            if len(p_) >= 100: T[kind] = {'n': int(len(p_)), 'alisema': round(float(p_.mean()), 4), 'kweli': round(float(np.concatenate([x[2] for x in xs]).mean()), 4), 'kawaida': round(float(np.concatenate([x[1] for x in xs]).mean()), 4)}
+        self.TRUTH = T
+        log(f"Kujikagua (mwaka wa mwisho): kizingiti cha pengo kimejifunza = {self.LIFT_MIN:.2f} | masoko yaliyozimwa kwa kusema uongo: {len(self.BAD)} {sorted(self.BAD)[:6]} | {T}")
 
     # --- kokotoo
     def raw_cal(self, m, Xr):
@@ -382,7 +434,7 @@ class Engine:
         return out
 
     def picks(self, t):
-        cand = sorted([(m, self.PR[m][t] - self.BASE[m][t]) for m in self.ms if self.REP[m] == m and not np.isnan(self.PR[m][t]) and abs(self.PR[m][t] - self.BASE[m][t]) >= self.LIFT_MIN], key=lambda x: -abs(x[1]))
+        cand = sorted([(m, self.PR[m][t] - self.BASE[m][t]) for m in self.ms if self.REP[m] == m and m not in self.BAD and not np.isnan(self.PR[m][t]) and abs(self.PR[m][t] - self.BASE[m][t]) >= self.LIFT_MIN], key=lambda x: -abs(x[1]))
         fav, cau, fams = [], [], set()
         for m, lift in cand:
             tgt = fav if lift > 0 else cau
@@ -431,8 +483,9 @@ class Engine:
                     c = f"{label(m, H, A)}: v8 {100*v8row[m]:.0f}% | uchambuzi huu {100*self.PR[m][t]:.0f}% ({100*(self.PR[m][t]-v8row[m]):+.0f})"
                     conf.append(c); js['conflicts'].append(c)
         if conf: T += ["", "▸ ZAIDI (mgongano na v8, uchambuzi wa historia pekee)"] + [f"  {c}" for c in conf]
-        g = [self.GAIN[m] for m, _ in fav + cau if m in self.GAIN]
-        if g and np.mean(g) > 0: T += ["", f"Uaminifu: katika majaribio, makadirio ya masoko haya yalishinda wastani wa ligi kwa wastani wa {np.mean(g):.1f}%."]
+        tr_ = self.TRUTH
+        if 'inapendelewa' in tr_ and 'tahadhari' in tr_:
+            T += ["", f"Uaminifu (mwaka uliopita, mechi nyingi): 'inapendelewa' ilisema {100*tr_['inapendelewa']['alisema']:.0f}% na ikawa kweli {100*tr_['inapendelewa']['kweli']:.0f}%; 'tahadhari' ilisema {100*tr_['tahadhari']['alisema']:.0f}% na ikawa kweli {100*tr_['tahadhari']['kweli']:.0f}%."]
         T += ["", "Uchambuzi wa historia pekee. Hauathiri picks wala value bets."]
         js.update({'summary': summ, 'text': "\n".join(T)}); return js
 
@@ -463,8 +516,10 @@ def main():
     for c in NEED[5:-1]: df[c] = pd.to_numeric(df[c], errors='coerce')
     df = df.dropna(subset=['Date', 'HomeTeam', 'AwayTeam']).drop_duplicates(['Date', 'league', 'HomeTeam', 'AwayTeam'], keep='first')
     df = df.sort_values(['Date', 'league', 'HomeTeam']).reset_index(drop=True); df['mid'] = np.arange(len(df))
-    X, Y, groups, played, act = build(df)
     cut = pd.Timestamp(a.cut) if a.mode == 'check' else None
+    played0 = (df['FTHG'].notna() & df['FTAG'].notna() & df['FTR'].notna()).values
+    ek, eh_ = learn_elo(df, played0, cut)
+    X, Y, groups, played, act = build(df, ek, eh_)
     E = Engine(df, X, Y, groups, played, act, cut, a.gain, a.min_gain)
     if a.mode == 'check':
         ti = np.where(played & (df['Date'].values >= np.datetime64(cut)))[0]; E.set_targets(ti)
@@ -504,6 +559,7 @@ def main():
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
     json.dump({'generated_at': now, 'count': len(notes), 'notes': notes}, open(os.path.join(a.out, 'notes.json'), 'w'), ensure_ascii=False, indent=1)
     json.dump({'generated_at': now, 'fixtures_in_predictions': int(len(fx) + len(skipped)), 'notes_written': len(notes), 'skipped_name_mismatch': skipped, 'skipped_no_history': nohist,
+               'learned': {'elo_k': ek, 'elo_hfa': eh_, 'lift_min': E.LIFT_MIN, 'disabled_markets': sorted(E.BAD), 'truth_last_year': E.TRUTH},
                'models': len(E.ms), 'train_matches': int(len(E.tr)), 'seconds': round(time.time() - T0)}, open(os.path.join(a.out, 'notes_report.json'), 'w'), ensure_ascii=False, indent=1)
     log(f"\nNOTE zimeandikwa: {len(notes)} | zilizorukwa (majina): {len(skipped)} | bila historia: {len(nohist)} | muda: {round(time.time()-T0)}s")
     for k in list(notes)[:2]: log("\n" + "=" * 60 + "\n" + notes[k]['text'])
