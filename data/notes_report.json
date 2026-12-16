@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-12-14T21:27:03+00:00",
+ "generated_at": "2026-12-16T00:41:04+00:00",
  "fixtures_in_predictions": 310,
- "notes_written": 257,
+ "notes_written": 253,
  "skipped_name_mismatch": [
   "Doncaster v Oxford (E2, 2026-12-15)",
   "Peterboro v Notts County (E2, 2026-12-15)",
@@ -60,25 +60,25 @@
   "elo_hfa": 60.0,
   "lift_min": 0.08,
   "disabled_markets": [
-   "booking_pts_over_35",
-   "booking_pts_under_35"
+   "yellows_over_35",
+   "yellows_over_45"
   ],
   "truth_last_year": {
    "inapendelewa": {
-    "n": 35126,
-    "alisema": 0.5256,
-    "kweli": 0.5219,
-    "kawaida": 0.3709
+    "n": 34741,
+    "alisema": 0.5271,
+    "kweli": 0.525,
+    "kawaida": 0.3713
    },
    "tahadhari": {
-    "n": 33860,
-    "alisema": 0.2629,
-    "kweli": 0.2645,
-    "kawaida": 0.4017
+    "n": 33096,
+    "alisema": 0.2599,
+    "kweli": 0.2634,
+    "kawaida": 0.3974
    }
   }
  },
- "models": 73,
- "train_matches": 50054,
- "seconds": 275
+ "models": 74,
+ "train_matches": 50058,
+ "seconds": 215
 }
