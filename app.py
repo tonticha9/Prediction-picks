@@ -25,6 +25,7 @@ from sqlalchemy.exc import IntegrityError
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from models import db, Settings, ApiConfig, DataSnapshot, PredictionRecord
+from match_notes import init_match_notes
 from snapshot_model import PredictionDaily
 from flags_model import AppFlag
 from user_model import AppUser
@@ -1688,6 +1689,9 @@ try:
 except Exception as e:
     print(f'[WARN] admin_tools imeshindwa kupakia: {type(e).__name__}: {e}')
 
+
+# NOTE za mechi (njano) kwenye kurasa zote na History
+init_match_notes(app, get_data)
 
 with app.app_context():
     db.create_all()
