@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% from '_note.html' import note_box %}
 {% block content %}
 
 <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
@@ -68,6 +69,7 @@
     <div class="match-meta">{{ m.date }}{% if m.time_eat %} · {{ m.time_eat }} EAT{% endif %}</div>
   </div>
 
+  {{ note_box(m.home, m.away, m.date) }}
   <div class="best-pick">
     <div class="best-pick-label">Best Pick</div>
     <div class="best-pick-row">
