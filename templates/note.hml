@@ -1,0 +1,15 @@
+{% macro note_box(home, away, date) %}
+  {% set n = note_for(home, away, date) %}
+  {% if n %}
+  <details style="margin:10px 0; border:1px solid #f59e0b; border-radius:10px; background:rgba(245,158,11,.07);">
+    <summary style="cursor:pointer; padding:9px 12px; font-size:13px; font-weight:700; color:#f59e0b;">⚠️ NOTE</summary>
+    <div style="padding:0 12px 12px; font-size:12.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word;">{{ n.main }}</div>
+    {% if n.extra %}
+    <details style="padding:0 12px 12px;">
+      <summary style="cursor:pointer; font-size:12.5px; font-weight:700; color:#f59e0b;">Zaidi</summary>
+      <div style="margin-top:6px; font-size:12.5px; line-height:1.55; white-space:pre-wrap;">{{ n.extra }}</div>
+    </details>
+    {% endif %}
+  </details>
+  {% endif %}
+{% endmacro %}
