@@ -1,2 +1,5 @@
 target_odds,n_legs,legs,combined_odds,combined_prob_%
-2,2,Olympiakos vs Aek: dc_12 @1.28 + Lille vs Strasbourg: dc_12 @1.28,1.64,86.0
+2,2,Lille vs Strasbourg: dc_12 @1.28 + Brentford vs Newcastle: dc_12 @1.25,1.6,97.7
+3,4,Brentford vs Newcastle: dc_12 @1.25 + Ein Frankfurt vs Schalke 04: dc_12 @1.20 + Elversberg vs Hamburg: dc_12 @1.22 + Nott'M Forest vs Everton: dc_12 @1.33,2.43,68.1
+5,6,Brentford vs Newcastle: dc_12 @1.25 + Lille vs Strasbourg: dc_12 @1.28 + Hoffenheim vs Elversberg: dc_1x @1.22 + Amedspor vs Goztep: dc_12 @1.30 + Groningen vs Go Ahead Eagles: dc_12 @1.25 + West Brom vs Sheffield United: dc_12 @1.30,4.12,49.2
+7,6,Aston Villa vs Leeds: dc_12 @1.30 + Buyuksehyr vs Erzurum Bb: dc_12 @1.22 + Sunderland vs Crystal Palace: dc_12 @1.33 + Man United vs Nott'M Forest: dc_12 @1.28 + Feyenoord vs Psv Eindhoven: dc_1x @1.57 + Santa Clara vs Guimaraes: dc_12 @1.33,5.64,28.3
