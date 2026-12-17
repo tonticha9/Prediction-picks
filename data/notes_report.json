@@ -1,93 +1,65 @@
 {
- "generated_at": "2026-12-16T15:36:43+00:00",
+ "generated_at": "2026-12-17T06:34:51+00:00",
  "fixtures_in_predictions": 365,
- "notes_written": 306,
- "skipped_name_mismatch": [
-  "Cambridge v Stevenage (E2, 2026-12-18)",
-  "Fylde v Southend (EC, 2026-12-18)",
-  "Reading v Leicester (E2, 2026-12-19)",
-  "AFC Wimbledon v Oxford (E2, 2026-12-19)",
-  "Barnsley v Huddersfield (E2, 2026-12-19)",
-  "Blackpool v Burton (E2, 2026-12-19)",
-  "Bromley v Bradford (E2, 2026-12-19)",
-  "Leyton Orient v Notts County (E2, 2026-12-19)",
-  "Plymouth v Mansfield (E2, 2026-12-19)",
-  "Stockport v Milton Keynes Dons (E2, 2026-12-19)",
-  "Wigan v Peterboro (E2, 2026-12-19)",
-  "Wycombe v Doncaster (E2, 2026-12-19)",
-  "Tamworth v Hartlepool (EC, 2026-12-19)",
-  "Boston Utd v Yeovil (EC, 2026-12-19)",
-  "Hornchurch v Harrogate (EC, 2026-12-19)",
-  "Sutton v Kidderminster (EC, 2026-12-19)",
-  "Woking v Eastleigh (EC, 2026-12-19)",
-  "Altrincham v Boreham Wood (EC, 2026-12-19)",
-  "Forest Green v Scunthorpe (EC, 2026-12-19)",
-  "Worthing v Gateshead (EC, 2026-12-19)",
-  "Carlisle v Aldershot (EC, 2026-12-20)",
-  "Wealdstone v Barrow (EC, 2026-12-20)",
-  "Halifax v Solihull (EC, 2026-12-20)",
-  "Mansfield v Leyton Orient (E2, 2026-12-22)",
-  "Huddersfield v Blackpool (E2, 2026-12-26)",
-  "Peterboro v Wycombe (E2, 2026-12-26)",
-  "Notts County v Cambridge (E2, 2026-12-26)",
-  "Milton Keynes Dons v Leyton Orient (E2, 2026-12-26)",
-  "Mansfield v Barnsley (E2, 2026-12-26)",
-  "Luton v Bromley (E2, 2026-12-26)",
-  "Leicester v AFC Wimbledon (E2, 2026-12-26)",
-  "Harrogate v Halifax (EC, 2026-12-26)",
-  "Southend v Hornchurch (EC, 2026-12-26)",
-  "Solihull v Tamworth (EC, 2026-12-26)",
-  "Scunthorpe v Altrincham (EC, 2026-12-26)",
-  "Kidderminster v Forest Green (EC, 2026-12-26)",
-  "Gateshead v Carlisle (EC, 2026-12-26)",
-  "Eastleigh v Worthing (EC, 2026-12-26)",
-  "Boreham Wood v Wealdstone (EC, 2026-12-26)",
-  "Barrow v Fylde (EC, 2026-12-26)",
-  "Aldershot v Woking (EC, 2026-12-26)",
-  "Halifax v Scunthorpe (EC, 2026-12-28)",
-  "Fylde v Gateshead (EC, 2026-12-28)",
-  "Altrincham v Barrow (EC, 2026-12-28)",
-  "Carlisle v Hartlepool (EC, 2026-12-28)",
-  "Hornchurch v Boreham Wood (EC, 2026-12-28)",
-  "Sutton v Southend (EC, 2026-12-28)",
-  "Woking v Yeovil (EC, 2026-12-28)",
-  "Worthing v Aldershot (EC, 2026-12-28)",
-  "Wigan v Notts County (E2, 2026-12-29)",
-  "AFC Wimbledon v Luton (E2, 2026-12-29)",
-  "Barnsley v Burton (E2, 2026-12-29)",
-  "Bromley v Oxford (E2, 2026-12-29)",
-  "Cambridge v Doncaster (E2, 2026-12-29)",
-  "Plymouth v Milton Keynes Dons (E2, 2026-12-29)",
-  "Stockport v Huddersfield (E2, 2026-12-29)",
-  "Wealdstone v Eastleigh (EC, 2026-12-29)",
-  "Forest Green v Solihull (EC, 2026-12-29)",
-  "Boston Utd v Harrogate (EC, 2026-12-29)"
- ],
+ "notes_written": 364,
+ "skipped_name_mismatch": [],
  "skipped_no_history": [],
+ "extra_history": {
+  "E2": 3931,
+  "EC": 3897,
+  "NOR": 1828,
+  "MEX": 2484,
+  "BRA": 2951
+ },
  "learned": {
   "elo_k": 10.0,
   "elo_hfa": 60.0,
-  "lift_min": 0.08,
+  "lift_min": 0.07,
   "disabled_markets": [
-   "yellows_over_35",
-   "yellows_over_45"
+   "yellows_over_35"
   ],
   "truth_last_year": {
    "inapendelewa": {
-    "n": 34741,
-    "alisema": 0.5271,
-    "kweli": 0.525,
-    "kawaida": 0.3713
+    "n": 40206,
+    "alisema": 0.5303,
+    "kweli": 0.5294,
+    "kawaida": 0.3851
    },
    "tahadhari": {
-    "n": 33096,
-    "alisema": 0.2599,
-    "kweli": 0.2634,
-    "kawaida": 0.3974
+    "n": 38434,
+    "alisema": 0.2807,
+    "kweli": 0.2844,
+    "kawaida": 0.4096
    }
   }
  },
- "models": 74,
- "train_matches": 50058,
- "seconds": 272
+ "models": 73,
+ "train_matches": 50059,
+ "ligi5": {
+  "learned": {
+   "elo_k": 10.0,
+   "elo_hfa": 60.0,
+   "lift_min": 0.07,
+   "disabled_markets": [
+    "goals_over_25"
+   ],
+   "truth_last_year": {
+    "inapendelewa": {
+     "n": 55394,
+     "alisema": 0.5437,
+     "kweli": 0.5437,
+     "kawaida": 0.4079
+    },
+    "tahadhari": {
+     "n": 50238,
+     "alisema": 0.3114,
+     "kweli": 0.3131,
+     "kawaida": 0.4411
+    }
+   }
+  },
+  "models": 74,
+  "train_matches": 65150
+ },
+ "seconds": 618
 }
