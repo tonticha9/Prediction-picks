@@ -1,0 +1,89 @@
+{% set h = hero_data() %}
+{% if h and h.rate is not none %}
+<style>
+  .hero { position:relative; height:164px; margin-bottom:10px; border-radius:16px; overflow:hidden; border:1px solid var(--card-border); background:linear-gradient(100deg,#0C1424 35%,#0F3B2E); }
+  .hero-slide { position:absolute; inset:0; opacity:0; visibility:hidden; transition:opacity .7s, transform .7s, visibility .7s; transform:scale(1.04); }
+  .hero-slide.on { opacity:1; visibility:visible; transform:none; }
+  .hero svg { position:absolute; inset:0; width:100%; height:100%; }
+  .hero-dot { fill:#8ff0c4; animation:heroDrift 6s ease-in-out infinite alternate; }
+  .hero-row { position:relative; height:100%; display:flex; align-items:center; gap:14px; padding:0 16px; }
+  .hero-cup { flex:none; width:54px; height:54px; border-radius:14px; display:grid; place-items:center; font-size:27px; background:rgba(255,176,32,.14); }
+  .hero-num { font-family:'Sora',sans-serif; font-size:28px; font-weight:800; line-height:1.1; }
+  .hero-small { font-size:13px; color:var(--text-dim); }
+  .hero-rate { margin-left:auto; text-align:right; }
+  .hero-rate .hero-num { color:var(--emerald); }
+  .hero-live { position:absolute; top:10px; right:14px; font-size:11px; font-weight:700; letter-spacing:.14em; color:var(--text-dim); }
+  .hero-live i { display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:var(--emerald); animation:heroPulse 1.4s infinite; }
+  .hero-w { display:inline-block; opacity:0; transform:translateY(12px); }
+  .on .hero-w { animation:heroWord .55s ease-out forwards; }
+  .hero-img { width:100%; height:100%; object-fit:cover; }
+  .hero-tick { position:relative; height:48px; margin-bottom:16px; }
+  .hero-tick a { position:absolute; inset:0; display:flex; align-items:center; gap:10px; padding:0 14px 0 8px; border:1px solid var(--card-border); border-radius:999px; background:var(--card); color:inherit; text-decoration:none; font-size:14px; font-weight:700; opacity:0; visibility:hidden; transform:translateY(10px); transition:.45s; }
+  .hero-tick a.on { opacity:1; visibility:visible; transform:none; }
+  .hero-won { flex:none; padding:6px 12px; border-radius:999px; background:var(--emerald); color:#06241a; font-size:12px; }
+  .hero-match { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .hero-match b { color:var(--emerald); margin:0 4px; }
+  @keyframes heroWord { to { opacity:1; transform:none; } }
+  @keyframes heroPulse { 50% { opacity:.25; } }
+  @keyframes heroDrift { to { transform:translate(14px,-9px); } }
+  @media (prefers-reduced-motion:reduce) { .hero *, .hero-tick * { animation:none !important; transition:none !important; } .hero-w { opacity:1; transform:none; } }
+</style>
+
+<div class="hero" id="hero">
+  <div class="hero-slide on">
+    <svg viewBox="0 0 360 164" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="rgba(255,255,255,.09)" stroke-width="1.5">
+        <rect x="8" y="8" width="344" height="148"/><path d="M180 8V156"/><circle cx="180" cy="82" r="30"/>
+        <rect x="8" y="44" width="42" height="76"/><rect x="310" y="44" width="42" height="76"/>
+      </g>
+      {% for x, y, d in [(135,24,0),(232,38,1.2),(268,72,2.1),(178,142,0.6),(228,148,1.8),(280,112,3),(318,146,2.4)] %}
+      <circle class="hero-dot" cx="{{ x }}" cy="{{ y }}" r="3" opacity=".6" style="animation-delay:{{ d }}s"/>
+      {% endfor %}
+    </svg>
+    <span class="hero-live"><i></i>AI LIVE</span>
+    <div class="hero-row">
+      <div class="hero-cup hero-w">🏆</div>
+      <div>
+        <div><span class="hero-num hero-w" style="animation-delay:.2s">{{ h.won }}</span> <span class="hero-w" style="animation-delay:.4s">won</span></div>
+        <div class="hero-small"><span class="hero-w" style="animation-delay:.6s">Utabiri</span> <span class="hero-w" style="animation-delay:.75s">uliothibitishwa</span></div>
+      </div>
+      <div class="hero-rate">
+        <div class="hero-num hero-w" style="animation-delay:.95s">{{ h.rate }}%</div>
+        <div class="hero-small hero-w" style="animation-delay:1.1s">win rate</div>
+      </div>
+    </div>
+  </div>
+  {% if h.image %}
+  <div class="hero-slide"><img class="hero-img" src="{{ url_for('static', filename=h.image) }}" alt="Braiton AI"></div>
+  {% endif %}
+</div>
+
+{% if h.ticker %}
+<div class="hero-tick" id="heroTick">
+  {% for t in h.ticker %}
+  <a class="{{ 'on' if loop.first }}" href="{{ url_for('history', date=t.date) }}">
+    <span class="hero-won">✓ WON</span>
+    <span class="hero-match">{{ t.home }} <b>{{ t.score }}</b> {{ t.away }}</span>
+    <span style="margin-left:auto; color:var(--text-dim);">›</span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function cycle(selector, ms) {
+    var items = document.querySelectorAll(selector), i = 0;
+    if (items.length < 2) return;
+    setInterval(function () {
+      items[i].classList.remove('on');
+      i = (i + 1) % items.length;
+      items[i].classList.add('on');
+    }, ms);
+  }
+  cycle('#hero .hero-slide', 5000);
+  cycle('#heroTick a', 3500);
+})();
+</script>
+{% endif %}
