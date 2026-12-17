@@ -26,6 +26,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from models import db, Settings, ApiConfig, DataSnapshot, PredictionRecord
 from match_notes import init_match_notes
+from hero import init_hero
 from snapshot_model import PredictionDaily
 from flags_model import AppFlag
 from user_model import AppUser
@@ -1692,6 +1693,7 @@ except Exception as e:
 
 # NOTE za mechi (njano) kwenye kurasa zote na History
 init_match_notes(app, get_data)
+init_hero(app)
 
 with app.app_context():
     db.create_all()
