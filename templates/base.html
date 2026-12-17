@@ -107,6 +107,8 @@
       {% endif %}
     {% endwith %}
 
+    {% if page in ['dashboard', 'upcoming', 'history', 'value_bets'] %}{% include '_hero.html' %}{% endif %}
+
     {% block content %}{% endblock %}
 
     <div style="text-align:center; font-size:12px; opacity:.55; margin:28px 0 12px;">
