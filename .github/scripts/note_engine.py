@@ -11,13 +11,17 @@ HAIBADILISHI picks, probabilities wala value bets za Braiton Picks.
   check: python note_engine.py --mode check --hist H.csv --arch shadow_archive_merged.csv --cut 2026-10-19
 Inahitaji market_evaluator.py (kwenye PYTHONPATH au folda moja).
 """
-import os, re, sys, json, time, argparse, difflib, unicodedata, datetime as dt
+import os, re, sys, io, json, time, argparse, difflib, unicodedata, urllib.request, datetime as dt
 import numpy as np, pandas as pd
 from scipy.stats import poisson
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 sys.path.insert(0, os.getcwd()); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import market_evaluator as me
+try:
+    import name_match
+except ImportError:
+    name_match = None
 
 MK = """any_red_card away_goals_over_05 away_goals_over_15 away_goals_over_25 away_goals_under_05 away_goals_under_15 away_goals_under_25 away_win away_win_and_btts away_win_and_cards_over35 away_win_and_corners_over95 away_win_and_over15 away_win_and_over25 booking_pts_over_35 booking_pts_over_45 booking_pts_over_55 booking_pts_under_35 booking_pts_under_45 booking_pts_under_55 both_teams_2plus_cards both_teams_carded btts cards_range_0_2 cards_range_3_5 cards_range_6_8 cards_range_9_20 corners_over_105 corners_over_115 corners_over_75 corners_over_85 corners_over_95 corners_under_105 corners_under_115 corners_under_75 corners_under_85 corners_under_95 dc_12 dc_12_and_btts dc_12_and_over15 dc_12_and_over25 dc_1x dc_1x_and_btts dc_1x_and_over15 dc_1x_and_over25 dc_x2 dc_x2_and_btts dc_x2_and_over15 dc_x2_and_over25 goals_over_05 goals_over_15 goals_over_25 goals_over_35 goals_over_45 goals_under_05 goals_under_15 goals_under_25 goals_under_35 goals_under_45 home_goals_over_05 home_goals_over_15 home_goals_over_25 home_goals_under_05 home_goals_under_15 home_goals_under_25 home_more_cards home_win home_win_and_btts home_win_and_cards_over35 home_win_and_corners_over95 home_win_and_over15 home_win_and_over25 no_cards_ft sot_over_65 sot_over_75 sot_over_85 sot_over_95 sot_under_65 sot_under_75 sot_under_85 sot_under_95 yellows_over_25 yellows_over_35 yellows_over_45 yellows_over_55 yellows_under_25 yellows_under_35 yellows_under_45 yellows_under_55""".split()
 
@@ -37,6 +41,64 @@ def load_raw(path):
     for c in NEED:
         if c not in raw.columns: raw[c] = np.nan
     return raw[NEED].copy()
+
+# ------------------------------------------------------------------ 1b) historia ya ligi 5 (dataset kuu ina ligi 12 tu)
+FD_MAIN = ('E2', 'EC')                 # muundo kamili (mmz4281): magoli, nusu muda, mashuti, corners, kadi, refa
+FD_NEW = ('NOR', 'MEX', 'BRA')         # muundo wa 'new': magoli na matokeo tu
+FD_URL = 'https://www.football-data.co.uk/'
+
+def fd_get(path):
+    req = urllib.request.Request(FD_URL + path, headers={'User-Agent': 'Mozilla/5.0'})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                raw = r.read()
+            try: text = raw.decode('utf-8-sig')
+            except UnicodeDecodeError: text = raw.decode('latin-1')
+            return pd.read_csv(io.StringIO(text), on_bad_lines='skip', low_memory=False)
+        except Exception as e:
+            err = e; time.sleep(3 * (attempt + 1))
+    log(f"::warning::football-data {path} imeshindwa: {type(err).__name__}: {err}")
+    return None
+
+def load_extra(raw, today=None):
+    """Ongeza historia ya E2, EC, NOR, MEX, BRA. Ligi ambayo tayari ipo kwenye dataset kuu hairudiwi."""
+    today = today or dt.date.today()
+    last = today.year if today.month >= 7 else today.year - 1
+    have = set(raw['league'].dropna().unique())
+    parts, counts = [], {}
+    for lg in FD_MAIN:
+        if lg in have: continue
+        for y in range(last - 7, last + 1):
+            d = fd_get(f"mmz4281/{y % 100:02d}{(y + 1) % 100:02d}/{lg}.csv")
+            if d is None: continue
+            d = d.dropna(how='all'); d['league'] = lg
+            parts.append(d)
+    for lg in FD_NEW:
+        if lg in have: continue
+        d = fd_get(f"new/{lg}.csv")
+        if d is None: continue
+        d = d.rename(columns={'Home': 'HomeTeam', 'Away': 'AwayTeam', 'HG': 'FTHG', 'AG': 'FTAG', 'Res': 'FTR'}); d['league'] = lg
+        parts.append(d)
+    if not parts: return raw, counts
+    out = []
+    main_names = set(raw['HomeTeam'].dropna()) | set(raw['AwayTeam'].dropna())
+    for d in parts:
+        d = d.copy()
+        d['Date'] = pd.to_datetime(d['Date'], dayfirst=True, format='mixed', errors='coerce')
+        for c in NEED:
+            if c not in d.columns: d[c] = np.nan
+        d = d[NEED].dropna(subset=['Date', 'HomeTeam', 'AwayTeam'])
+        d = d[d['Date'] >= pd.Timestamp(last - 7, 7, 1)]
+        lg = d['league'].iloc[0] if len(d) else None
+        if lg in FD_NEW:      # jina linalofanana na timu ya nchi nyingine lisichanganye Elo/form
+            for c in ('HomeTeam', 'AwayTeam'):
+                d[c] = [f"{t} ({lg})" if t in main_names else t for t in d[c]]
+        if lg: counts[lg] = counts.get(lg, 0) + len(d); out.append(d)
+    if not out: return raw, counts
+    raw = raw.copy(); raw['Date'] = pd.to_datetime(raw['Date'], errors='coerce')
+    log("Historia ya ziada (football-data):", counts)
+    return pd.concat([raw] + out, ignore_index=True), counts
 
 def make_fixtures(raw, pred_path):
     """Mechi zijazo kutoka predictions.csv, majina yakilinganishwa na historia."""
@@ -64,16 +126,24 @@ def make_fixtures(raw, pred_path):
         if len(hits) == 1: return next(iter(hits))
         c = difflib.get_close_matches(k, list(nm), n=1, cutoff=0.86)
         if c and len(nm[c[0]]) == 1: return next(iter(nm[c[0]]))
+        if name_match is not None:
+            sc = sorted(((name_match.score(t, re.sub(r' \((NOR|MEX|BRA)\)$', '', n)), n) for n in names), reverse=True)[:2]
+            if sc and sc[0][0] >= name_match.ACCEPT and (len(sc) == 1 or sc[0][0] - sc[1][0] >= name_match.AMBIGUOUS_GAP): return sc[0][1]
         return None
     rows, skipped = [], []
+    country = lambda l: 'ENG' if l in ('E0', 'E1', 'E2', 'EC') else l
     for r in P.itertuples(index=False):
-        lg = r.league if isinstance(r.league, str) and r.league in by_lg else None
-        cand = [lg] if lg else []
-        cand += [l for l in by_lg if l != lg]
+        lg = r.league if isinstance(r.league, str) and r.league.strip() else None
         hit = None
-        for l in cand:
-            h, a = find(r.HomeTeam, by_lg[l]), find(r.AwayTeam, by_lg[l])
-            if h and a: hit = (l, h, a); break
+        if lg is None:                      # predictions bila ligi: tafuta ligi yenye timu zote mbili
+            for l in by_lg:
+                h, a = find(r.HomeTeam, by_lg[l]), find(r.AwayTeam, by_lg[l])
+                if h and a: hit = (l, h, a); break
+        elif lg in by_lg:                   # ligi isiyo na historia hairithi ya ligi nyingine
+            pool = set().union(*[v for l, v in by_lg.items() if country(l) == country(lg)])
+            h = find(r.HomeTeam, by_lg[lg]) or find(r.HomeTeam, pool)
+            a = find(r.AwayTeam, by_lg[lg]) or find(r.AwayTeam, pool)
+            if h and a: hit = (lg, h, a)
         if hit: rows.append({'Date': r.match_date, 'league': hit[0], 'HomeTeam': hit[1], 'AwayTeam': hit[2], 'disp_home': r.HomeTeam, 'disp_away': r.AwayTeam})
         else: skipped.append(f"{r.HomeTeam} v {r.AwayTeam} ({r.league}, {str(r.match_date)[:10]})")
     fx = pd.DataFrame(rows)
@@ -502,16 +572,7 @@ def load_v8(path):
     except Exception as e:
         log("v8 haikusomeka:", e); return {}
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--mode', choices=['prod', 'check'], default='prod'); ap.add_argument('--hist', required=True)
-    ap.add_argument('--pred'); ap.add_argument('--v8'); ap.add_argument('--arch'); ap.add_argument('--gain', default=None)  # haitumiki tena; gain inahesabiwa ndani
-    ap.add_argument('--out', default='.'); ap.add_argument('--cut', default='2026-10-19'); ap.add_argument('--min-gain', type=float, default=1.0)
-    a = ap.parse_args()
-    raw = load_raw(a.hist); fx, skipped = (pd.DataFrame(), [])
-    if a.mode == 'prod':
-        fx, skipped = make_fixtures(raw, a.pred)
-        raw = pd.concat([raw, fx.reindex(columns=NEED)], ignore_index=True)
+def train(a, raw):
     df = raw.copy(); df['Date'] = pd.to_datetime(df['Date'], errors='coerce')
     for c in NEED[5:-1]: df[c] = pd.to_numeric(df[c], errors='coerce')
     df = df.dropna(subset=['Date', 'HomeTeam', 'AwayTeam']).drop_duplicates(['Date', 'league', 'HomeTeam', 'AwayTeam'], keep='first')
@@ -521,7 +582,36 @@ def main():
     ek, eh_ = learn_elo(df, played0, cut)
     X, Y, groups, played, act = build(df, ek, eh_)
     E = Engine(df, X, Y, groups, played, act, cut, a.gain, a.min_gain)
+    E.elo_k, E.elo_hfa = ek, eh_
+    return E, df, X, Y, played
+
+def run_pass(a, hist, fx, W8):
+    raw = pd.concat([hist, fx.reindex(columns=NEED)], ignore_index=True)
+    E, df, X, Y, played = train(a, raw)
+    up = []
+    for r in fx.itertuples(index=False):
+        m = np.where((df['Date'].values == np.datetime64(r.Date)) & (df['league'].values == r.league) & (df['HomeTeam'].values == r.HomeTeam) & (df['AwayTeam'].values == r.AwayTeam))[0]
+        if len(m) and not played[m[0]]: up.append((m[0], r))
+    E.set_targets([u[0] for u in up])
+    notes, nohist = {}, []
+    for t, (mid, r) in enumerate(up):
+        row = X.iloc[mid]
+        if np.isnan(row.get('h_elo', np.nan)) or np.isnan(row.get('a_elo', np.nan)): nohist.append(f"{r.disp_home} v {r.disp_away}"); continue
+        d = str(r.Date)[:10]; v8row = W8.get((pd.Timestamp(r.Date), r.disp_home, r.disp_away))
+        js = E.note(t, r.disp_home, r.disp_away, r.league, d, v8row)
+        js.update({'home': r.disp_home, 'away': r.disp_away, 'league': r.league, 'date': d}); notes[f"{d}|{r.disp_home}|{r.disp_away}"] = js
+    info = {'learned': {'elo_k': E.elo_k, 'elo_hfa': E.elo_hfa, 'lift_min': E.LIFT_MIN, 'disabled_markets': sorted(E.BAD), 'truth_last_year': E.TRUTH}, 'models': len(E.ms), 'train_matches': int(len(E.tr))}
+    return notes, nohist, info
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--mode', choices=['prod', 'check'], default='prod'); ap.add_argument('--hist', required=True)
+    ap.add_argument('--pred'); ap.add_argument('--v8'); ap.add_argument('--arch'); ap.add_argument('--gain', default=None)  # haitumiki tena; gain inahesabiwa ndani
+    ap.add_argument('--out', default='.'); ap.add_argument('--cut', default='2026-10-19'); ap.add_argument('--min-gain', type=float, default=1.0)
+    a = ap.parse_args()
+    raw = load_raw(a.hist)
     if a.mode == 'check':
+        E, df, X, Y, played = train(a, raw); cut = pd.Timestamp(a.cut)
         ti = np.where(played & (df['Date'].values >= np.datetime64(cut)))[0]; E.set_targets(ti)
         rows = []
         for t in range(len(ti)):
@@ -542,25 +632,31 @@ def main():
             r = df.iloc[ti[t]]; key = (r['Date'], r['HomeTeam'], r['AwayTeam'])
             log("\n" + "=" * 60 + "\n" + E.note(t, r['HomeTeam'], r['AwayTeam'], r['league'], str(r['Date'])[:10], W8.get(key))['text'])
         return
-    # ---- prod
-    up = []
-    for r in fx.itertuples(index=False):
-        m = np.where((df['Date'].values == np.datetime64(r.Date)) & (df['league'].values == r.league) & (df['HomeTeam'].values == r.HomeTeam) & (df['AwayTeam'].values == r.AwayTeam))[0]
-        if len(m) and not played[m[0]]: up.append((m[0], r))
-    E.set_targets([u[0] for u in up]); W8 = load_v8(a.v8) if a.v8 else {}
-    notes, nohist = {}, []
-    for t, (mid, r) in enumerate(up):
-        row = X.iloc[mid]
-        if np.isnan(row.get('h_elo', np.nan)) or np.isnan(row.get('a_elo', np.nan)): nohist.append(f"{r.disp_home} v {r.disp_away}"); continue
-        d = str(r.Date)[:10]; v8row = W8.get((pd.Timestamp(r.Date), r.disp_home, r.disp_away))
-        js = E.note(t, r.disp_home, r.disp_away, r.league, d, v8row)
-        js.update({'home': r.disp_home, 'away': r.disp_away, 'league': r.league, 'date': d}); notes[f"{d}|{r.disp_home}|{r.disp_away}"] = js
+    # ---- prod: mizunguko MIWILI tofauti
+    #  A) ligi 12: zinajifunza kutoka dataset kuu pekee (data ya ligi 5 haiingii kabisa)
+    #  B) ligi 5 : zinajifunza kutoka data YOTE (ligi 17)
+    raw_all, extra = load_extra(raw)
+    fx, skipped = make_fixtures(raw_all, a.pred)
+    W8 = load_v8(a.v8) if a.v8 else {}
+    is_new = fx['league'].isin(FD_MAIN + FD_NEW) if len(fx) else pd.Series(dtype=bool)
+    notes, nohist, info = {}, [], {}
+    for tag, hist, part in (('ligi12', raw, fx[~is_new] if len(fx) else fx), ('ligi5', raw_all, fx[is_new] if len(fx) else fx)):
+        if not len(part): continue
+        log(f"\n######## Mzunguko {tag}: mechi zijazo {len(part)}")
+        try:
+            n_, nh_, info[tag] = run_pass(a, hist, part, W8)
+        except Exception as e:
+            if tag == 'ligi12': raise
+            log(f"::warning::NOTE za ligi 5 zimeshindwa ({type(e).__name__}: {e}) - za ligi 12 zinaandikwa kama kawaida")
+            info[tag] = {'error': f"{type(e).__name__}: {e}"}; continue
+        notes.update(n_); nohist += nh_
     os.makedirs(a.out, exist_ok=True)
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
     json.dump({'generated_at': now, 'count': len(notes), 'notes': notes}, open(os.path.join(a.out, 'notes.json'), 'w'), ensure_ascii=False, indent=1)
-    json.dump({'generated_at': now, 'fixtures_in_predictions': int(len(fx) + len(skipped)), 'notes_written': len(notes), 'skipped_name_mismatch': skipped, 'skipped_no_history': nohist,
-               'learned': {'elo_k': ek, 'elo_hfa': eh_, 'lift_min': E.LIFT_MIN, 'disabled_markets': sorted(E.BAD), 'truth_last_year': E.TRUTH},
-               'models': len(E.ms), 'train_matches': int(len(E.tr)), 'seconds': round(time.time() - T0)}, open(os.path.join(a.out, 'notes_report.json'), 'w'), ensure_ascii=False, indent=1)
+    main_ = info.get('ligi12', {})
+    json.dump({'generated_at': now, 'fixtures_in_predictions': int(len(fx) + len(skipped)), 'notes_written': len(notes), 'skipped_name_mismatch': skipped, 'skipped_no_history': nohist, 'extra_history': extra,
+               'learned': main_.get('learned'), 'models': main_.get('models'), 'train_matches': main_.get('train_matches'), 'ligi5': info.get('ligi5'), 'seconds': round(time.time() - T0)},
+              open(os.path.join(a.out, 'notes_report.json'), 'w'), ensure_ascii=False, indent=1)
     log(f"\nNOTE zimeandikwa: {len(notes)} | zilizorukwa (majina): {len(skipped)} | bila historia: {len(nohist)} | muda: {round(time.time()-T0)}s")
     for k in list(notes)[:2]: log("\n" + "=" * 60 + "\n" + notes[k]['text'])
 
