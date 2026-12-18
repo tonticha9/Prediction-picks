@@ -53,9 +53,8 @@
       </div>
     </div>
   </div>
-  {% if h.image %}
-  <div class="hero-slide"><img class="hero-img" src="{{ url_for('static', filename=h.image) }}" alt="Braiton AI"></div>
-  {% endif %}
+  <div class="hero-slide"><img class="hero-img" src="{{ url_for('hero_img', n=1) }}" alt="Braiton AI"></div>
+  <div class="hero-slide"><img class="hero-img" src="{{ url_for('hero_img', n=2) }}" alt="Takwimu za AI"></div>
 </div>
 
 {% if h.ticker %}
