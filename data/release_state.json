@@ -1,12 +1,12 @@
 {
- "release_id": "2026-12-16_202612172204",
- "published_utc": "2026-12-17T22:05:49",
- "run_id": "50164014145",
+ "release_id": "2026-12-16_202612181725",
+ "published_utc": "2026-12-18T17:27:36",
+ "run_id": "50343568823",
  "rolled_back": false,
  "n_markets": 64,
  "data_end": "2026-12-16",
  "tier_demoted": [
-  "cards_range_9_20"
+  "dc_12"
  ],
  "history": [
   {
@@ -61,6 +61,12 @@
    "release_id": "2026-12-07_202612090330",
    "published_utc": "2026-12-09T03:32:37",
    "run_id": "48218403623",
+   "rolled_back": false
+  },
+  {
+   "release_id": "2026-12-16_202612172204",
+   "published_utc": "2026-12-17T22:05:49",
+   "run_id": "50164014145",
    "rolled_back": false
   }
  ]
