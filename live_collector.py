@@ -237,8 +237,32 @@ def _on_api(data):
         store_events(res)
 
 
+def _is_pg():
+    return 'postgres' in str(db.engine.dialect.name).lower()
+
+
+def _snapshot_mb():
+    """Ukubwa halisi wa data ya live_snapshot (MB). None = haijulikani (si Postgres au kosa)."""
+    try:
+        if not _is_pg():
+            return None
+        v = db.session.execute(text('SELECT COALESCE(SUM(pg_column_size(t.*)), 0) FROM live_snapshot t')).scalar()
+        return float(v or 0) / 1048576.0
+    except Exception as e:
+        try:
+            db.session.rollback()
+        except Exception:
+            pass
+        print(f'[live_collector] kupima ukubwa kumeshindwa: {type(e).__name__}: {e}')
+        return None
+
+
 def prune():
+    """1) Futa zaidi ya LIVE_KEEP_DAYS (default 180). 2) Ukubwa ukizidi LIVE_MAX_MB (default 150),
+    futa siku 2 za zamani zaidi mara kwa mara hadi ushuke, lakini acha angalau siku 14 za mwisho.
+    Hii inalinda kikomo cha database (500 MB) bila kukisia idadi ya siku."""
     cut = (datetime.utcnow() - timedelta(days=max(7, _env_i('LIVE_KEEP_DAYS', 180)))).strftime('%Y-%m-%d %H:%M:%S')
+    cap_mb = max(20, _env_i('LIVE_MAX_MB', 150))
 
     def _do():
         try:
@@ -250,6 +274,33 @@ def prune():
             except Exception:
                 pass
             print(f'[live_collector] prune imeshindwa: {type(e).__name__}: {e}')
+            return
+        mb = _snapshot_mb()
+        if mb is None:
+            return
+        print(f'[live_collector] live_snapshot: {mb:.1f} MB (kikomo {cap_mb} MB)')
+        rounds = 0
+        while mb is not None and mb > cap_mb and rounds < 90:
+            rounds += 1
+            try:
+                span = db.session.execute(text(
+                    'SELECT EXTRACT(EPOCH FROM (MAX(created) - MIN(created))) FROM live_snapshot')).scalar()
+                if span is None or float(span) <= 14 * 86400:
+                    print('[live_collector] ukubwa umezidi lakini zimebaki siku 14 tu - sifuti zaidi.')
+                    break
+                db.session.execute(text(
+                    "DELETE FROM live_snapshot WHERE created < (SELECT MIN(created) + INTERVAL '2 days' FROM live_snapshot)"))
+                db.session.commit()
+            except Exception as e:
+                try:
+                    db.session.rollback()
+                except Exception:
+                    pass
+                print(f'[live_collector] prune ya ukubwa imeshindwa: {type(e).__name__}: {e}')
+                break
+            mb = _snapshot_mb()
+        if rounds:
+            print(f'[live_collector] prune ya ukubwa: raundi {rounds}, sasa {mb if mb is not None else "?"} MB')
     _in_ctx(_do)
 
 
