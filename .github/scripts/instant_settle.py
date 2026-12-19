@@ -16,6 +16,11 @@ Jinsi inavyofanya kazi (kila run, workflow inaianza kila dakika 5):
        - inakokotoa upya ComboRecord.
   4. Inarudia kila POLL_SECONDS ndani ya run moja (LOOP_SECONDS).
 
+v4 (Dec 19 2026) GATE BILA DATABASE: kabla ya kugusa app/database, inauliza API (si database) kama kuna mechi
+  yoyote ya ligi 12 iliyo kwenye dirisha la kuisha (kuanzia MIN_MINUTES baada ya kickoff hadi MAX_HOURS).
+  Hakuna mechi = inaondoka bila kugusa database kabisa (database inalala). API ikishindwa = inaendelea kama zamani.
+  GATE_OFF=1 inazima gate (tabia ya zamani).
+
 Usalama:
   - VOID haiandikwi papo hapo (takwimu zinaweza kuwa hazijakamilika): inabaki PENDING,
     Job A inaishughulikia kama kawaida. Job A pia inarekebisha chochote kilichokosewa
@@ -282,6 +287,47 @@ def fetch_schedule():
 
 
 # ------------------------------------------------------------
+# GATE: kuna mechi kwenye dirisha? (API pekee, HAKUNA database)
+# ------------------------------------------------------------
+def gate_has_work():
+    """True = endelea na kazi kamili. False = hakuna mechi kwenye dirisha, ondoka bila kugusa database.
+    Mechi zote (hata 'Finished') zinahesabiwa hadi MAX_HOURS baada ya kickoff, ili mechi iliyoisha
+    na bado haijasettlewa isikosekane. Kosa lolote la API = True (usalama)."""
+    if os.environ.get('GATE_OFF', '0').strip() == '1':
+        print("ℹ️ GATE_OFF=1 - gate imezimwa.")
+        return True
+    today = date.today()
+    d_from, d_to = (today - timedelta(days=1)).isoformat(), today.isoformat()
+    now = datetime.utcnow()
+    lead = timedelta(seconds=LOOP_SECONDS)      # run hii inaweza kusubiri dirisha lianze ndani ya muda wake
+    failed, total = 0, 0
+    for code, key in LEAGUE_MAP.items():
+        try:
+            fixtures = api_fixtures(key, d_from, d_to)
+        except Exception as e:
+            failed += 1
+            print(f"   ⚠️ gate {code}: {redact(e)}")
+            continue
+        for f in fixtures:
+            try:
+                ko = datetime.strptime(f"{f.get('event_date')} {f.get('event_time')}", '%Y-%m-%d %H:%M')
+            except Exception:
+                continue
+            total += 1
+            start = ko + timedelta(minutes=MIN_MINUTES_AFTER_KICKOFF)
+            end = ko + timedelta(hours=MAX_HOURS_AFTER_KICKOFF)
+            if start - lead <= now <= end:
+                print(f"✅ Gate: {code} {f.get('event_home_team')} v {f.get('event_away_team')} iko kwenye dirisha - naendelea.")
+                return True
+        time.sleep(0.2)
+    if failed:
+        print(f"⚠️ Gate: ligi {failed} zimeshindwa - naendelea kwa usalama.")
+        return True
+    print(f"💤 Gate: mechi {total} zimekaguliwa, hakuna kwenye dirisha - sigusi database.")
+    return False
+
+
+# ------------------------------------------------------------
 # MAIN
 # ------------------------------------------------------------
 def main():
@@ -291,6 +337,10 @@ def main():
     if not API_KEY:
         print("::error::ALLSPORTSAPI_KEY haipo (Admin wala GitHub Secret).")
         sys.exit(1)
+
+    if not gate_has_work():
+        print("🏁 Mwisho wa run: hakuna kazi (database haikuguswa).")
+        return
 
     try:
         import market_evaluator
