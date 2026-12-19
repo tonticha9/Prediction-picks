@@ -98,6 +98,23 @@ def main():
             print('  ONYO: hakuna safu kwenye kipindi hiki (inawezekana hakuna mechi zilizokusanywa).')
         manifest['tables'][t] = {'rows': n, 'total_in_table': int(total or 0), 'last_created': str(last) if last else None,
                                  'bytes': size}
+    # Ukubwa wa database nzima (Supabase ya bure: 500 MB). Onyo likizidi 350 MB, kosa likizidi 450 MB.
+    try:
+        with eng.connect() as cx:
+            if 'postgres' in str(eng.dialect.name).lower():
+                db_mb = float(cx.execute(text('SELECT pg_database_size(current_database())')).scalar() or 0) / 1048576.0
+                big = cx.execute(text(
+                    "SELECT relname, pg_total_relation_size(c.oid) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                    "WHERE c.relkind = 'r' AND n.nspname = 'public' ORDER BY 2 DESC LIMIT 5")).fetchall()
+                manifest['db_size_mb'] = round(db_mb, 1)
+                print('Ukubwa wa database: %.1f MB (kikomo 500 MB). Jedwali kubwa zaidi: %s' % (
+                    db_mb, ', '.join('%s %.1f MB' % (r[0], (r[1] or 0) / 1048576.0) for r in big)))
+                if db_mb > 450:
+                    print('::error::Database imekaribia kikomo (%.0f MB kati ya 500). Punguza data sasa.' % db_mb)
+                elif db_mb > 350:
+                    print('::warning::Database ni %.0f MB (kikomo 500 MB). Fuatilia au punguza LIVE_MAX_MB.' % db_mb)
+    except Exception as e:
+        print('Kupima ukubwa wa database kumeshindwa: %s: %s' % (type(e).__name__, e))
     with open(os.path.join(out_dir, 'manifest.json'), 'w', encoding='utf-8') as f:
         json.dump(manifest, f, indent=1)
     print('Imekamilika. Faili ziko kwenye %s/' % out_dir)
