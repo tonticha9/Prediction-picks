@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% from '_note.html' import note_box %}
 {% block content %}
 <style>
   .hx-tabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
@@ -123,6 +124,7 @@
         {% if m.best_pick.odds %}<span style="color:var(--text-dim);">@{{ m.best_pick.odds }}</span>{% endif %}
       </div>
     </div>
+    {{ note_box(m.home, m.away, m.date) }}
     {% if m.other_picks %}
     <button class="toggle-picks" onclick="togglePicks('picks-{{ loop.index }}')">Masoko mengine ({{ m.other_picks|length }}) ▾</button>
     <div class="other-picks" id="picks-{{ loop.index }}">
@@ -207,6 +209,7 @@
       {% endif %}
       {% if caution %}<div class="caution-flag">⚠️ Tahadhari: model na bookmaker walitofautiana sana.</div>{% endif %}
       {% if r.actual %}<div class="mk-actual">📊 {{ r.actual }}</div>{% endif %}
+      {{ note_box(r.home, r.away, r.date) }}
     </div>
     <div style="text-align:right;">
       {{ result_badge(r.result) }}
