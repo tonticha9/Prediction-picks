@@ -9,6 +9,7 @@
 # v10 (Nov 25 2026): hatua mpya ya kuandika picks za ligi 5 kwenye database (ingest_new5.py) KABLA ya settle, ili History ziione.
 # v11 (Dec 1 2026): Kaggle 403 - inatumia KAGGLE_USERNAME + KAGGLE_KEY (kaggle.json) kama nightly.
 # v12 (Dec 1 2026): hatua mpya fix_stale_pending.py (mechi zilizoahirishwa zihamishiwe tarehe halisi; zilizoachwa zipewe VOID).
+# v13 (Dec 19 2026): timeout ya job imepandishwa 55 -> 180 dakika (mechi nyingi za kusettle baada ya Restore History From Git).
 
 name: Hourly Catchup
 
@@ -24,7 +25,7 @@ concurrency:
 jobs:
   catchup:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 180   # v13: Restore History From Git hurudisha mechi 1200+ zinazosubiri kusettlewa; run ya kwanza inaweza kuchukua saa 1+
 
     steps:
       - name: Checkout repository
