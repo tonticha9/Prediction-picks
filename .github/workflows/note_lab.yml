@@ -1,0 +1,67 @@
+# .github/workflows/note_lab.yml
+# NOTE-M1 (Dec 19 2026): MAABARA YA MODEL YA NOTE. Kwa mkono tu (Run workflow).
+# Inapima: je, model za "ngazi 1" (zinazojifunza makadirio ya magoli, corners, kadi, mashuti) zinaboresha masoko 88
+# kuliko model ya sasa ya NOTE? HAIGUSI production: haiandiki notes.json, haigusi database, haiweki commit.
+# Matokeo: sehemu ya "MATOKEO" mwishoni mwa log ya hatua "Run lab", na artifact "note-lab" (CSV + JSON).
+# Inachukua takriban dakika 30-60.
+
+name: NOTE Lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      years:
+        description: 'Miaka ya mwisho ya kutumia (0 = historia yote)'
+        default: '0'
+      quick:
+        description: 'true = jaribio la haraka (mizunguko michache, si sahihi kwa uamuzi)'
+        default: 'false'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: note-lab
+  cancel-in-progress: false
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install pandas numpy scipy scikit-learn kaggle six
+
+      - name: Download history (Kaggle dataset, storage only)
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_DATASET_SLUG: ${{ secrets.KAGGLE_DATASET_SLUG }}
+        run: |
+          mkdir -p kaggle_dataset
+          SLUG="${KAGGLE_DATASET_SLUG:-$KAGGLE_USERNAME/historical-complete-no-gap}"
+          kaggle datasets download -d "$SLUG" -p kaggle_dataset --unzip
+          ls -la kaggle_dataset
+
+      - name: Run lab
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          HIST=$(ls kaggle_dataset/*.csv | head -1)
+          QUICK=""
+          [ "${{ inputs.quick }}" = "true" ] && QUICK="--quick"
+          python .github/scripts/note_lab.py --hist "$HIST" --years "${{ inputs.years || '0' }}" $QUICK --out lab_out
+
+      - name: Upload report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: note-lab
+          path: lab_out
+          if-no-files-found: ignore
