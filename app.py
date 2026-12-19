@@ -103,6 +103,14 @@ if _database_url:
     if '+psycopg' not in _database_url:
         _database_url = _database_url.replace('postgresql://', 'postgresql+psycopg2://', 1)
     app.config['SQLALCHEMY_DATABASE_URI'] = _database_url
+    # Muunganisho thabiti: ukague kabla ya kutumia, usisubiri milele, usizeeke
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+        'pool_pre_ping': True,
+        'pool_recycle': 280,
+        'pool_size': 3,          # muunganisho michache: pooler ya Supabase ya bure ina kikomo
+        'max_overflow': 3,
+        'connect_args': {'connect_timeout': 10},
+    }
 else:
     app.config['SQLALCHEMY_DATABASE_URI'] = f"sqlite:///{os.path.join(BASE_DIR, 'app.db')}"
 
@@ -121,6 +129,11 @@ EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
 PICK_FORMULA_CHOICES = ['hybrid', 'probability', 'ev', 'no_odds']
 
 _cache = {}
+
+# API key kwa workflows (Instant Settle n.k.): ihifadhiwe kwenye kumbukumbu ili isisome database kila ombi.
+# Key tupu haihifadhiwi (database mpya haina key bado). Admin ikibadilisha key, cache inafutwa.
+_KEY_CACHE = {'key': None, 't': 0.0}
+_KEY_CACHE_TTL = 6 * 3600
 
 # ================================================================
 # REFRESH YA NYUMA (BACKGROUND): kazi nzito haifungwi kwenye ombi la
@@ -1498,6 +1511,7 @@ def admin():
             if expiry_str:
                 api_config.expiry_date = datetime.strptime(expiry_str, '%Y-%m-%d').date()
             db.session.commit()
+            _KEY_CACHE['key'] = None      # key mpya itumike mara moja
             flash('AllSportsAPI key imesasishwa.', 'success')
         return redirect(url_for('admin'))
 
@@ -1676,7 +1690,13 @@ def api_refresh():
 def api_config_key():
     if not REFRESH_SECRET or request.headers.get('X-Refresh-Secret') != REFRESH_SECRET:
         return jsonify({'error': 'unauthorized'}), 401
+    now_t = time.time()
+    if _KEY_CACHE['key'] and now_t - _KEY_CACHE['t'] < _KEY_CACHE_TTL:
+        return jsonify({'api_key': _KEY_CACHE['key']}), 200
     cfg = ApiConfig.get()
+    if cfg.api_key:
+        _KEY_CACHE['key'] = cfg.api_key
+        _KEY_CACHE['t'] = now_t
     return jsonify({'api_key': cfg.api_key}), 200
 
 
@@ -1696,12 +1716,24 @@ init_match_notes(app, get_data)
 init_hero(app)
 
 with app.app_context():
-    db.create_all()
+    # Database ikiwa chini (quota, matengenezo), app IFUNGUKE bila kuanguka.
+    # Jedwali zitaundwa tena kwenye kuanza kwingine database ikirudi.
+    try:
+        db.create_all()
+    except Exception as e:
+        try:
+            db.session.rollback()
+        except Exception:
+            pass
+        print(f'[WARN] db.create_all imeshindwa (database haipatikani?): {type(e).__name__}: {str(e)[:300]}')
     try:
         ensure_admin_user()
     except Exception as e:
-        db.session.rollback()
-        print(f'[WARN] ensure_admin_user imeshindwa: {e}')
+        try:
+            db.session.rollback()
+        except Exception:
+            pass
+        print(f'[WARN] ensure_admin_user imeshindwa: {type(e).__name__}: {str(e)[:300]}')
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
