@@ -1,60 +1,36 @@
 """
-.github/scripts/restore_history_from_git.py
+.github/scripts/restore_notes_from_git.py
 
-v5:
-- Imeondoa 'options=-c statement_timeout' (Neon pooler haikubali)
-- Kwa kila siku, inajaribu commits zote za siku hiyo (kutoka ya mwisho kurudi nyuma)
-  hadi ipate moja yenye data (commit ya mwisho ikiwa tupu haipotezi siku)
-- Kila chunk ina commit yake + retry mara 3, keepalive, log yenye muda
-- Salama kurudia: haiongezi nakala
+Inarudisha NOTE za mechi za nyuma kwenye jedwali match_note kutoka git history ya
+data/notes.json. Inaendeshwa pamoja na "Restore History From Git" (database ikiisha/ikibadilishwa).
 
-Env: DATABASE_URL (lazima), DAYS (default 7), DRY_RUN (yes/no),
-     MAX_DAYS_AHEAD (default 3)
+Kanuni: kwa kila mechi (ufunguo 'YYYY-MM-DD|Home|Away'), inachukua toleo la MWISHO la NOTE
+kutoka commit ambayo tarehe yake (EAT) si baada ya siku ya mechi, yaani NOTE ya kabla ya mechi.
+Haiandiki juu ya NOTE zilizopo (on conflict do nothing). Salama kurudia.
+
+Env: DATABASE_URL (lazima isipokuwa DRY_RUN), DAYS (default 30), DRY_RUN (yes/no)
 """
-import io
+import json
 import os
 import subprocess
 import sys
 import time
 from datetime import datetime, timedelta, timezone
 
-import pandas as pd
-from sqlalchemy import MetaData, Table, create_engine, inspect, text
-from sqlalchemy.dialects.postgresql import insert as pg_insert
-from sqlalchemy.exc import DBAPIError, OperationalError
-
-try:
-    sys.stdout.reconfigure(line_buffering=True)
-except Exception:
-    pass
-
 T0 = time.time()
+EAT = timedelta(hours=3)
+DAYS = int(os.environ.get('DAYS') or 30)
+DRY = (os.environ.get('DRY_RUN') or 'no').strip().lower() in ('yes', 'true', '1')
+DB_URL = (os.environ.get('DATABASE_URL') or '').strip()
+GIT_TIMEOUT = 180
+CHUNK = 200
+NOTES_PATH = 'data/notes.json'
 
 
 def log(msg):
     print(f"[{time.time() - T0:7.1f}s] {msg}", flush=True)
 
 
-EAT = timedelta(hours=3)
-DAYS = int(os.environ.get('DAYS') or 7)
-AHEAD = int(os.environ.get('MAX_DAYS_AHEAD') or 3)
-DRY = (os.environ.get('DRY_RUN') or 'no').strip().lower() in ('yes', 'true', '1')
-DB_URL = (os.environ.get('DATABASE_URL') or '').strip()
-CHUNK = 1000
-GIT_TIMEOUT = 180
-RETRIES = 3
-
-if not DB_URL:
-    log("❌ DATABASE_URL haipo (angalia GitHub Secrets).")
-    sys.exit(1)
-
-if DB_URL.startswith('postgres://'):
-    DB_URL = 'postgresql+psycopg2://' + DB_URL[len('postgres://'):]
-elif DB_URL.startswith('postgresql://'):
-    DB_URL = 'postgresql+psycopg2://' + DB_URL[len('postgresql://'):]
-
-
-# ------------------------------------------------------------------ git
 def run_git(args):
     try:
         r = subprocess.run(['git'] + args, capture_output=True, timeout=GIT_TIMEOUT)
@@ -82,265 +58,80 @@ def list_commits(path, since_iso):
     return rows
 
 
-def read_csv_at(sha, path):
-    code, out = run_git(['show', f'{sha}:{path}'])
+def notes_at(sha):
+    code, out = run_git(['show', f'{sha}:{NOTES_PATH}'])
     if code != 0 or not out.strip():
-        return None
+        return {}
     try:
-        return pd.read_csv(io.BytesIO(out))
+        return json.loads(out.decode('utf-8')).get('notes', {}) or {}
     except Exception as e:
-        log(f"   ⚠️ {path}@{sha[:7]} haisomeki ({e})")
-        return None
+        log(f"   ⚠️ notes.json@{sha[:7]} haisomeki ({e})")
+        return {}
 
 
-# ------------------------------------------------------------------ data
-def pick(df, *names):
-    for n in names:
-        if n in df.columns:
-            return df[n]
-    return pd.Series([None] * len(df), index=df.index)
+def collect(first_day, today, since_iso):
+    """Rudisha {ufunguo: note} - toleo la mwisho la kabla ya mechi."""
+    latest = {}
+    commits = list_commits(NOTES_PATH, since_iso)
+    log(f"   Commits za {NOTES_PATH}: {len(commits)}")
+    for sha, t in commits:
+        commit_day = (t + EAT).date().isoformat()
+        for key, note in notes_at(sha).items():
+            day = key[:10]
+            if first_day.isoformat() <= day <= today.isoformat() and commit_day <= day:
+                latest[key] = note
+    return latest
 
 
-def is_banned(market, section):
-    m = str(market)
-    if '_and_' in m and 'under' in m.split('_and_', 1)[1]:
-        return True
-    if section == 'value_bet' and m == 'dc_12':
-        return True
-    return False
-
-
-def normalize(df, section, snap_date, quiet=False):
-    need = ['match_date', 'HomeTeam', 'AwayTeam', 'market']
-    miss = [c for c in need if c not in df.columns]
-    if miss:
-        if not quiet:
-            log(f"   ⚠️ {section}: safu zinazokosekana {miss} - naruka")
-        return None
-    md = pd.to_datetime(df['match_date'], errors='coerce', format='mixed')
-    if getattr(md.dt, 'tz', None) is not None:
-        md = md.dt.tz_localize(None)
-    out = pd.DataFrame({
-        'snap_date': snap_date,
-        'section': section,
-        'match_date': md,
-        'home_team': df['HomeTeam'].astype(str).str.strip(),
-        'away_team': df['AwayTeam'].astype(str).str.strip(),
-        'market': df['market'].astype(str).str.strip(),
-        'probability': pd.to_numeric(pick(df, 'probability_%', 'probability'), errors='coerce'),
-        'real_odds': pd.to_numeric(pick(df, 'real_odds'), errors='coerce'),
-        'pro_tier': pick(df, 'pro_tier'),
-        'ev_percent': pd.to_numeric(pick(df, 'ev_percent', 'ev_%', 'EV_%', 'ev'), errors='coerce'),
-    })
-    out = out[out['match_date'].notna() & (out['market'] != '')]
-    d0 = pd.Timestamp(snap_date)
-    d1 = d0 + pd.Timedelta(days=AHEAD + 1)
-    out = out[(out['match_date'] >= d0) & (out['match_date'] < d1)]
-    out = out[~out['market'].apply(lambda m: is_banned(m, section))]
-    out = out.drop_duplicates(['section', 'match_date', 'home_team', 'away_team', 'market'])
-    return out
-
-
-def clean_records(df, cols):
-    d = df[cols].astype(object)
-    d = d.where(df[cols].notna(), None)
-    return d.to_dict('records')
-
-
-# ------------------------------------------------------------------ db
-def make_engine():
-    # Hakuna 'options' (Neon pooler haikubali startup parameters kama statement_timeout)
-    return create_engine(
-        DB_URL,
-        pool_pre_ping=True,
-        connect_args={
-            'connect_timeout': 30,
-            'keepalives': 1,
-            'keepalives_idle': 30,
-            'keepalives_interval': 10,
-            'keepalives_count': 5,
-        },
-    )
-
-
-def write_chunks(engine, table, recs, label, skip_conflict):
-    total = len(recs)
-    if total == 0:
-        log(f"   {label}: hakuna cha kuandika")
-        return engine
-    for i in range(0, total, CHUNK):
-        part = recs[i:i + CHUNK]
-        for attempt in range(1, RETRIES + 1):
-            try:
-                with engine.begin() as conn:
-                    if skip_conflict:
-                        conn.execute(pg_insert(table).on_conflict_do_nothing(), part)
-                    else:
-                        conn.execute(table.insert(), part)
-                break
-            except (OperationalError, DBAPIError) as e:
-                log(f"   ⚠️ {label} chunk {i // CHUNK + 1} ilifeli (jaribio {attempt}/{RETRIES}): {str(e)[:200]}")
-                try:
-                    engine.dispose()
-                except Exception:
-                    pass
-                if attempt == RETRIES:
-                    log("❌ Imeshindwa baada ya majaribio yote. Zilizokwisha andikwa zimebaki; endesha tena.")
-                    sys.exit(1)
-                time.sleep(5 * attempt)
-        if (i // CHUNK) % 5 == 0 or i + CHUNK >= total:
-            log(f"   {label}: {min(i + CHUNK, total):,}/{total:,}")
-    return engine
-
-
-# ------------------------------------------------------------------ main
 def main():
     now_utc = datetime.now(timezone.utc)
-    now_eat = (now_utc + EAT).replace(tzinfo=None)
-    today = now_eat.date()
+    today = (now_utc + EAT).date()
     first_day = today - timedelta(days=DAYS - 1)
-    since = (now_utc - timedelta(days=DAYS + 3)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    # NOTE za mechi huandikwa wiki kadhaa kabla ya mechi: tazama commits za nyuma zaidi
+    since = (now_utc - timedelta(days=DAYS + 45)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    log(f"📅 Leo (EAT): {today} | NOTE za mechi {first_day} hadi {today} | DRY_RUN={DRY}")
 
-    log(f"📅 Leo (EAT): {today} | nairudisha {DAYS} siku: {first_day} hadi {today} | DRY_RUN={DRY}")
-
-    commits = list_commits('data/predictions.csv', since)
-    log(f"   Commits za predictions.csv: {len(commits)}")
-    if not commits:
-        log("❌ Hakuna commit za data/predictions.csv kwenye git history.")
-        sys.exit(1)
-
-    # commits zote za kila siku (kwa mpangilio wa muda, za zamani kwanza)
-    per_day = {}
-    for sha, t in commits:
-        d = (t + EAT).date()
-        if first_day <= d <= today:
-            per_day.setdefault(d, []).append(sha)
-
-    if not per_day:
-        log("❌ Hakuna commit ndani ya siku zilizoombwa.")
-        sys.exit(1)
-
-    frames = []
-    days_with_data = 0
-    empty_days = []
-    for d in sorted(per_day):
-        shas = per_day[d]
-        t1 = time.time()
-        used = None
-        np_ = nv_ = 0
-        tried = 0
-        # jaribu kuanzia commit ya MWISHO ya siku, rudi nyuma hadi upate yenye data
-        for sha in reversed(shas):
-            tried += 1
-            p = read_csv_at(sha, 'data/predictions.csv')
-            v = read_csv_at(sha, 'data/value_bets.csv')
-            xp = normalize(p, 'prediction', d, quiet=True) if p is not None else None
-            xv = normalize(v, 'value_bet', d, quiet=True) if v is not None else None
-            n1 = len(xp) if xp is not None else 0
-            n2 = len(xv) if xv is not None else 0
-            if n1 + n2 > 0:
-                if n1:
-                    frames.append(xp)
-                if n2:
-                    frames.append(xv)
-                used, np_, nv_ = sha, n1, n2
-                break
-        if used:
-            days_with_data += 1
-            extra = f" (nimejaribu commit {tried}/{len(shas)})" if tried > 1 else ""
-            log(f"   {d}  commit {used[:7]}  predictions={np_:,}  value_bets={nv_:,}{extra}  ({time.time() - t1:.1f}s)")
-        else:
-            empty_days.append(d)
-            log(f"   {d}  ⚠️ hakuna data kwenye commits {len(shas)} za siku hii")
-
-    if not frames:
-        log("❌ Hakuna mistari iliyosomeka.")
-        sys.exit(1)
-    allrows = pd.concat(frames, ignore_index=True)
-    log(f"📦 Jumla ya mistari ya prediction_daily: {len(allrows):,}")
-    log(f"📦 Siku zenye data: {days_with_data} kati ya {DAYS}  (siku zisizo na data: {len(empty_days)})")
-
-    played = allrows[allrows['match_date'] < now_eat].sort_values('snap_date')
-    key = ['section', 'match_date', 'home_team', 'away_team', 'market']
-    g = played.groupby(key, sort=False)
-    first = g.first().reset_index()
-    last = g.last().reset_index()
-    rec = last[key + ['probability', 'real_odds', 'pro_tier', 'ev_percent']].copy()
-    rec['first_probability'] = first['probability'].values
-    rec['first_real_odds'] = first['real_odds'].values
-    rec['first_pro_tier'] = first['pro_tier'].values
-    rec['shown_date'] = first['snap_date'].values
-    rec['result'] = 'PENDING'
-    rec['settled_at'] = None
-    rec['created_at'] = now_utc.replace(tzinfo=None)
-    log(f"📦 Rekodi za prediction_record (mechi zilizokwisha anza): {len(rec):,}")
-
+    latest = collect(first_day, today, since)
+    log(f"📦 NOTE za kurudisha: {len(latest):,}")
+    if not latest:
+        log("ℹ️ Hakuna NOTE za kipindi hiki kwenye git history.")
+        return
     if DRY:
+        for k in sorted(latest)[:5]:
+            log(f"   mfano: {k}")
         log("ℹ️ DRY_RUN=yes - hakuna kilichoandikwa kwenye database.")
         return
-
-    log("🔌 Naunganisha database...")
-    engine = make_engine()
-    insp = inspect(engine)
-    tables = set(insp.get_table_names())
-    log("🔌 Imeunganika.")
-    missing = [t for t in ('prediction_daily', 'prediction_record') if t not in tables]
-    if missing:
-        log(f"❌ Jedwali hazipo kwenye database mpya: {missing}")
-        log("   Fungua app (Render) mara moja ili db.create_all() izitengeneze, kisha endesha tena.")
+    if not DB_URL:
+        log("❌ DATABASE_URL haipo (angalia GitHub Secrets).")
         sys.exit(1)
 
-    md = MetaData()
-    t_daily = Table('prediction_daily', md, autoload_with=engine)
-    t_rec = Table('prediction_record', md, autoload_with=engine)
+    from sqlalchemy import MetaData, Table, create_engine, inspect, text
+    from sqlalchemy.dialects.postgresql import insert as pg_insert
 
+    url = DB_URL
+    if url.startswith('postgres://'):
+        url = 'postgresql+psycopg2://' + url[len('postgres://'):]
+    elif url.startswith('postgresql://'):
+        url = 'postgresql+psycopg2://' + url[len('postgresql://'):]
+    engine = create_engine(url, pool_pre_ping=True, connect_args={'connect_timeout': 30})
+    if 'match_note' not in set(inspect(engine).get_table_names()):
+        log("❌ Jedwali 'match_note' halipo. Fungua app (Render) mara moja ili litengenezwe, kisha endesha tena.")
+        sys.exit(1)
+    table = Table('match_note', MetaData(), autoload_with=engine)
     with engine.connect() as conn:
-        before_d = conn.execute(text('SELECT COUNT(*) FROM prediction_daily')).scalar()
-        before_r = conn.execute(text('SELECT COUNT(*) FROM prediction_record')).scalar()
-    log(f"   Kabla: daily={before_d:,} record={before_r:,}")
+        before = conn.execute(text('SELECT COUNT(*) FROM match_note')).scalar()
+    log(f"   match_note kabla: {before:,}")
 
-    # --- prediction_daily
-    dcols = ['snap_date', 'section', 'match_date', 'home_team', 'away_team',
-             'market', 'probability', 'real_odds', 'pro_tier']
-    dcols = [c for c in dcols if c in t_daily.c]
-    recs = clean_records(allrows, dcols)
-    engine = write_chunks(engine, t_daily, recs, 'prediction_daily', True)
-
-    # --- prediction_record (ukaguzi wa nakala kwa merge)
-    new_rec = rec
-    if len(rec) > 0:
-        lo = rec['match_date'].min().to_pydatetime()
-        with engine.connect() as conn:
-            rows = conn.execute(text(
-                "SELECT match_date, home_team, away_team, market, section "
-                "FROM prediction_record WHERE match_date >= :lo"), {'lo': lo}).fetchall()
-        log(f"   prediction_record zilizopo kwenye kipindi hiki: {len(rows):,}")
-        if rows:
-            ex = pd.DataFrame(rows, columns=['match_date', 'home_team', 'away_team', 'market', 'section'])
-            ex['match_date'] = pd.to_datetime(ex['match_date'], errors='coerce')
-            if getattr(ex['match_date'].dt, 'tz', None) is not None:
-                ex['match_date'] = ex['match_date'].dt.tz_localize(None)
-            ex = ex.drop_duplicates()
-            ex['_exists'] = 1
-            merged = rec.merge(ex, on=['match_date', 'home_team', 'away_team', 'market', 'section'], how='left')
-            new_rec = merged[merged['_exists'].isna()].drop(columns=['_exists'])
-    log(f"   prediction_record mpya za kuingiza: {len(new_rec):,}")
-
-    rcols = ['match_date', 'home_team', 'away_team', 'market', 'section',
-             'probability', 'first_probability', 'first_real_odds', 'first_pro_tier',
-             'real_odds', 'ev_percent', 'pro_tier', 'result', 'settled_at',
-             'shown_date', 'created_at']
-    rcols = [c for c in rcols if c in t_rec.c]
-    recs2 = clean_records(new_rec, rcols)
-    engine = write_chunks(engine, t_rec, recs2, 'prediction_record', False)
-
+    now = datetime.utcnow()
+    recs = [{'note_key': k, 'data': json.dumps(v, ensure_ascii=False), 'updated_at': now}
+            for k, v in sorted(latest.items())]
+    for i in range(0, len(recs), CHUNK):
+        with engine.begin() as conn:
+            conn.execute(pg_insert(table).on_conflict_do_nothing(index_elements=['note_key']),
+                         recs[i:i + CHUNK])
     with engine.connect() as conn:
-        after_d = conn.execute(text('SELECT COUNT(*) FROM prediction_daily')).scalar()
-        after_r = conn.execute(text('SELECT COUNT(*) FROM prediction_record')).scalar()
-
-    log(f"✅ prediction_daily: {before_d:,} -> {after_d:,}  (+{after_d - before_d:,})")
-    log(f"✅ prediction_record: {before_r:,} -> {after_r:,}  (+{after_r - before_r:,}, zote PENDING)")
-    log("ℹ️ Job A (hourly_catchup) itazisuluhisha WON/LOST/VOID kwenye run zake zijazo.")
+        after = conn.execute(text('SELECT COUNT(*) FROM match_note')).scalar()
+    log(f"✅ match_note: {before:,} -> {after:,}  (+{after - before:,})")
 
 
 if __name__ == '__main__':
