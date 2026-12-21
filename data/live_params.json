@@ -1,86 +1,102 @@
 {
  "calib": {
+  "1h_btts_yes": [
+   1.2049,
+   -0.0658
+  ],
+  "1h_home_win": [
+   1.1669,
+   0.2386
+  ],
+  "2h_away_goals_over_0.5": [
+   1.0102,
+   0.1878
+  ],
   "2h_away_win": [
-   0.9162,
-   0.1404
+   0.94,
+   0.1785
   ],
-  "2h_draw": [
-   1.0342,
-   0.1397
-  ],
-  "2h_home_goals_over_0.5": [
-   0.9642,
-   -0.3784
+  "2h_away_win@l": [
+   0.8616,
+   -0.0102
   ],
   "2h_home_win": [
-   1.3919,
-   -0.2542
+   1.5219,
+   -0.0095
   ],
-  "away_win": [
-   1.139,
-   -0.1504
+  "2h_home_win@l": [
+   1.3812,
+   -0.0413
   ],
-  "draw": [
-   0.8385,
-   0.3582
+  "away_goals_over_2.5": [
+   1.1015,
+   0.2095
   ],
-  "goal_next_10min": [
-   1.0802,
-   -0.1028
+  "away_goals_over_2.5@l": [
+   1.0692,
+   0.0037
   ],
-  "goals_over_2.5": [
-   0.5669,
-   -0.1862
+  "away_win@l": [
+   1.0737,
+   -0.3964
   ],
-  "home_goals_over_1.5": [
-   0.8247,
-   -0.2575
+  "draw@l": [
+   0.8723,
+   0.3653
   ],
-  "home_win": [
-   0.8917,
-   -0.3336
+  "goals_over_1.5": [
+   1.1075,
+   0.2905
+  ],
+  "goals_over_3.5@l": [
+   1.0796,
+   -0.0573
+  ],
+  "home_goals_over_0.5": [
+   1.191,
+   0.14
   ],
   "next_goal_home": [
-   1.2617,
-   -0.177
+   1.4915,
+   0.0478
   ],
-  "no_more_goals": [
-   1.0117,
-   0.3169
+  "next_goal_home@l": [
+   1.2288,
+   -0.0795
   ]
  },
- "generated": "2026-12-20 09:38:05",
- "matches": 56,
+ "generated": "2026-12-21 10:58:29",
+ "matches": 94,
  "params": {
   "bayes_hi": 1.6,
-  "bayes_k": 22.27757,
+  "bayes_k": 19.53872,
   "bayes_lo": 0.65,
-  "cnt_ramp": 1.14,
-  "cnt_share_1h": 0.4475,
-  "corner_a": 11.56138,
+  "cnt_ramp": 1.07,
+  "cnt_share_1h": 0.465,
+  "corner_a": 7.30481,
   "dur_1h": 47.0,
   "dur_2h": 49.0,
   "fav_trail": 0.6,
-  "late_boost": 0.95,
+  "late_boost": 0.9,
   "late_start": 60.0,
-  "lead_dn": 0.115,
-  "miss_zero_w": 0.625,
-  "mom_beta": 0.25,
+  "lead_dn": 0.08,
+  "miss_zero_w": 0.8,
+  "mom_beta": 0.18,
   "mom_min": 6.0,
   "mom_window": 15.0,
   "prior_la": 1.15,
   "prior_lh": 1.45,
   "prior_w": 0.15,
-  "ramp": 1.13,
-  "red_opp": 1.5825,
-  "red_own": 0.7325,
-  "share_1h": 0.46,
+  "ramp": 1.19,
+  "red_opp": 1.52,
+  "red_own": 0.6825,
+  "share_1h": 0.47,
   "threat_beta": 0.0,
   "threat_clip": 0.8,
   "threat_k": 5.25493,
   "threat_warm": 25.0,
-  "trail_up": 0.065,
-  "yellow_a": 3.6524
+  "trail_up": 0.1175,
+  "yellow_a": 5.78068
  },
  "version": 2
 }
