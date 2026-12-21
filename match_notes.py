@@ -3,6 +3,8 @@ NOTE ya kila mechi (Cross-Market Reference) kwa Dashboard, Zijazo, Value Bets na
 - Chanzo: data/notes.json (inaandikwa na workflow ya NOTE Engine)
 - Nakala ya kudumu: jedwali match_note (ili History ibaki na NOTE ile ya kabla ya mechi)
 - Haibadilishi picks, probabilities wala value bets.
+- NOTE Scorecard (N2, Dec 22 2026): kauli za NOTE (tags za muhtasari + masoko 'inapendelewa'/'tahadhari') zinahifadhiwa
+  kwenye jedwali note_claim KABLA ya mechi kuanza, ili baadaye zilinganishwe na matokeo halisi (note_scorecard.py).
 """
 import json
 import os
@@ -20,6 +22,65 @@ class MatchNote(db.Model):
     note_key = db.Column(db.String(300), unique=True, nullable=False, index=True)
     data = db.Column(db.Text, nullable=False)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class NoteClaim(db.Model):
+    """Kauli moja ya NOTE kwa mechi moja (inagandishwa mechi ikianza).
+    kind: 'tag' (kauli ya muhtasari, mf. power:equal), 'fav' (soko linalopendelewa), 'cau' (soko la tahadhari)."""
+    __tablename__ = 'note_claim'
+    id = db.Column(db.Integer, primary_key=True)
+    note_key = db.Column(db.String(300), nullable=False, index=True)
+    match_day = db.Column(db.String(10), nullable=False, index=True)
+    home_team = db.Column(db.String(120), nullable=False)
+    away_team = db.Column(db.String(120), nullable=False)
+    kind = db.Column(db.String(10), nullable=False)
+    tag = db.Column(db.String(120), nullable=False)
+    p = db.Column(db.Float, nullable=True)       # uwezekano ambao NOTE ilidai (fav/cau)
+    base = db.Column(db.Float, nullable=True)    # kawaida ya ligi wakati huo (fav/cau)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    __table_args__ = (db.UniqueConstraint('note_key', 'kind', 'tag', name='uq_note_claim'),)
+
+
+def claims_of(note):
+    """Kauli za NOTE kama orodha ya (kind, tag, p, base). Chaguo-msingi tupu kama NOTE ya zamani haina tags."""
+    out = []
+    for t in note.get('tags') or []:
+        out.append(('tag', str(t), None, None))
+    for kind, key in (('fav', 'favoured'), ('cau', 'cautious')):
+        for it in note.get(key) or []:
+            m = it.get('market')
+            if m:
+                out.append((kind, str(m), it.get('p'), it.get('league_base')))
+    return out
+
+
+def _sync_claims(targets):
+    """targets: {note_key: [(kind, tag, p, base), ...]} kwa mechi ambazo hazijaanza. Inabadilisha kauli zilizopo
+    kama zimebadilika; mechi iliyoanza haiingii hapa kamwe (kauli zimegandishwa)."""
+    if not targets:
+        return
+    days = sorted({k[:10] for k in targets})
+    existing = {}
+    for c in NoteClaim.query.filter(NoteClaim.match_day >= days[0]).all():
+        existing.setdefault(c.note_key, []).append(c)
+    for key, claims in targets.items():
+        sig = lambda rows: sorted((r[0], r[1], None if r[2] is None else round(float(r[2]), 4)) for r in rows)
+        old = existing.get(key, [])
+        if sig([(c.kind, c.tag, c.p, c.base) for c in old]) == sig(claims):
+            continue
+        for c in old:
+            db.session.delete(c)
+        db.session.flush()
+        parts = key.split('|', 2)
+        if len(parts) < 3:
+            continue
+        seen = set()
+        for kind, tag, p, base in claims:
+            if (kind, tag) in seen:
+                continue
+            seen.add((kind, tag))
+            db.session.add(NoteClaim(note_key=key, match_day=parts[0], home_team=parts[1], away_team=parts[2],
+                                     kind=kind, tag=tag, p=p, base=base))
 
 
 def _now_eat():
@@ -60,21 +121,32 @@ def sync_notes(kickoffs=None):
     try:
         existing = {r.note_key: r for r in MatchNote.query.filter(
             MatchNote.note_key >= today).all()}
+        claim_targets = {}
         for key, note in notes.items():
             day = key[:10]
             if day < today:
                 continue
             payload = json.dumps(note, ensure_ascii=False)
             row = existing.get(key)
-            if row is None:
-                db.session.add(MatchNote(note_key=key, data=payload))
-                continue
             kickoff = kickoffs.get(key)
             # Siku ya mechi bila saa inayojulikana: acha ile iliyopo
             started = day == today and (kickoff is None or kickoff <= now)
-            if not started and row.data != payload:
-                row.data = payload
-                row.updated_at = datetime.utcnow()
+            if row is None:
+                db.session.add(MatchNote(note_key=key, data=payload))
+                if not started:
+                    claim_targets[key] = claims_of(note)
+                continue
+            if not started:
+                if row.data != payload:
+                    row.data = payload
+                    row.updated_at = datetime.utcnow()
+                claim_targets[key] = claims_of(note)
+        try:
+            with db.session.begin_nested():
+                _sync_claims(claim_targets)
+        except Exception as e:
+            # Kauli zikishindwa kuhifadhiwa, NOTE zenyewe bado zinahifadhiwa (savepoint inarudishwa peke yake)
+            print(f'[match_notes] kuhifadhi kauli (note_claim) kumeshindwa: {type(e).__name__}: {e}')
         db.session.commit()
         _synced['mtime'] = _file['mtime']
     except Exception as e:
