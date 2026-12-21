@@ -1,5 +1,3 @@
 target_odds,n_legs,legs,combined_odds,combined_prob_%
-2,2,Groningen vs Go Ahead Eagles: dc_12 @1.25 + Everton vs Sunderland: dc_12 @1.28,1.6,79.5
-3,3,Lille vs Strasbourg: dc_12 @1.30 + Rangers vs Hearts: dc_1x @1.18 + Feyenoord vs Psv Eindhoven: dc_1x @1.57,2.41,64.9
-5,6,Groningen vs Go Ahead Eagles: dc_12 @1.25 + Monaco vs Nice: dc_12 @1.28 + Estoril vs Maritimo: dc_12 @1.33 + St Truiden vs Kortrijk: dc_1x @1.11 + Genclerbirligi vs Corum: dc_1x @1.50 + Kalamata vs Olympiakos: dc_12 @1.17,4.15,43.9
-7,6,Feyenoord vs Psv Eindhoven: dc_1x @1.57 + Estoril vs Maritimo: dc_12 @1.33 + Ofi Crete vs Kalamata: dc_12 @1.28 + Levadeiakos vs Ofi Crete: dc_12 @1.36 + Stuttgart vs Augsburg: dc_12 @1.22 + Everton vs Sunderland: dc_12 @1.28,5.68,32.1
+2,2,Lille vs Strasbourg: dc_12 @1.30 + Monaco vs Nice: dc_12 @1.28,1.66,79.0
+3,3,Monaco vs Nice: dc_12 @1.28 + Feyenoord vs Psv Eindhoven: dc_1x @1.57 + Lille vs Strasbourg: dc_12 @1.30,2.61,58.2
