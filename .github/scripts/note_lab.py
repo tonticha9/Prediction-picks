@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-note_lab.py  (NOTE-M1, Dec 19 2026)  -  MAABARA YA MODEL YA NOTE
+note_lab.py  (NOTE-M1 Dec 19 2026, M2 Dec 22 2026)  -  MAABARA YA MODEL YA NOTE
 
 Swali moja: je, kumfundisha model "jinsi mechi inavyochezwa" (makadirio ya magoli, corners, kadi na mashuti
 yanayojifunzwa kutoka data) kunaboresha masoko 88 ya NOTE kuliko model ya sasa?
+
+M2 (Dec 22): kipimo sasa kinafanyika kwenye MADIRISHA MAWILI YASIYOINGILIANA ya muda (mwaka wa mwisho na mwaka kabla yake).
+Soko linachaguliwa kutumia model mpya TU kama limeboreka kwenye madirisha yote mawili; na 'ukweli wa uchaguzi' unapima kama
+masoko yaliyochaguliwa kwa dirisha moja yanaendelea kuboreka kwenye dirisha jingine (kama sivyo, ni kelele). Matokeo: promote.json.
 
 HAIBADILISHI chochote cha production (hakuna notes.json, hakuna database). Inasoma historia tu na kuchapisha ripoti.
 
@@ -118,14 +122,16 @@ def predict(mod, XM):
     return pl.predict_proba(z.reshape(-1, 1))[:, 1] if pl is not None else 1 / (1 + np.exp(-z))
 
 
-def holdout_compare(XA, XB, cat_a, cat_b, Y, df, played, markets, quick):
+def window_compare(XA, XB, cat_a, cat_b, Y, df, played, markets, quick, w_start, w_end, label):
+    """Linganisha model ya sasa na mpya kwa dirisha moja la mtihani [w_start, w_end); mafunzo = mechi zote za KABLA ya w_start."""
     dates = df['Date'].values; lgs = df['league'].values
-    tr = np.where(played)[0]; last = dates[tr[-1]]
-    hs = last - np.timedelta64(365, 'D'); tra = tr[dates[tr] < hs]; ho = tr[dates[tr] >= hs]
+    allp = np.where(played)[0]
+    tra = allp[dates[allp] < w_start]; ho = allp[(dates[allp] >= w_start) & (dates[allp] < w_end)]
     if len(tra) < 1500 or len(ho) < 300:
-        raise SystemExit(f"Data haitoshi kwa mtihani (mafunzo {len(tra)}, mtihani {len(ho)}).")
+        log(f"  {label}: data haitoshi (mafunzo {len(tra)}, mtihani {len(ho)}) - dirisha limerukwa")
+        return pd.DataFrame()
     na = int(len(tra) * 0.8); fi, ci = tra[:na], tra[na:]
-    log(f"Mtihani: mafunzo {len(tra)}, mtihani (mwaka wa mwisho) {len(ho)}, masoko {len(markets)} | muda {round(time.time() - T0)}s")
+    log(f"Dirisha {label}: mafunzo {len(tra)}, mtihani {len(ho)} ({str(w_start)[:10]} hadi {str(w_end)[:10]}), masoko {len(markets)} | muda {round(time.time() - T0)}s")
     rows = []
     for k, m in enumerate(markets):
         yv = Y['y_' + m].values.astype(float)
@@ -139,40 +145,50 @@ def holdout_compare(XA, XB, cat_a, cat_b, Y, df, played, markets, quick):
             mod = fit_one(XM, cat, yv, fi, ci, quick)
             if mod is None: res = None; break
             p = predict(mod, XM[ho][ok]).clip(1e-4, 1 - 1e-4)
-            res[tag] = (100 * (1 - ll(p) / ll(base)), ll(p))
+            res[tag] = 100 * (1 - ll(p) / ll(base))
         if res is None: continue
-        rows.append({'market': m, 'family': ne.family(m), 'n': int(ok.sum()), 'base_rate': float(y.mean()),
-                     'gain_sasa': res['sasa'][0], 'gain_mpya': res['mpya'][0], 'delta': res['mpya'][0] - res['sasa'][0],
-                     'll_sasa': res['sasa'][1], 'll_mpya': res['mpya'][1]})
-        if k % 10 == 0: log(f"  masoko {k + 1}/{len(markets)} muda {round(time.time() - T0)}s")
+        rows.append({'market': m, 'family': ne.family(m), 'n': int(ok.sum()), 'gain_sasa': res['sasa'], 'gain_mpya': res['mpya'],
+                     'delta': res['mpya'] - res['sasa']})
+        if k % 10 == 0: log(f"  {label}: masoko {k + 1}/{len(markets)} muda {round(time.time() - T0)}s")
     return pd.DataFrame(rows)
 
 
-# ------------------------------------------------------------------ ripoti
-def report(R, out):
+# ------------------------------------------------------------------ ripoti (M2)
+def report(R1, R2, out):
     os.makedirs(out, exist_ok=True)
-    R = R.sort_values('delta', ascending=False).reset_index(drop=True)
+    if R1.empty or R2.empty:
+        log("Madirisha mawili hayakukamilika: hakuna uamuzi."); return None
+    R = R1.merge(R2, on=['market', 'family'], suffixes=('_1', '_2'))
+    R['delta_mean'] = (R['delta_1'] + R['delta_2']) / 2
+    R['consistent'] = (R['delta_1'] > 0) & (R['delta_2'] > 0)
+    R = R.sort_values('delta_mean', ascending=False).reset_index(drop=True)
     R.to_csv(os.path.join(out, 'note_lab_markets.csv'), index=False)
-    n = len(R); better = int((R['delta'] > 0.05).sum()); worse = int((R['delta'] < -0.05).sum())
-    sig = (R['delta'].abs() > 0.15).sum()
-    fam = R.groupby('family')['delta'].agg(['mean', 'count']).sort_values('mean', ascending=False)
-    mean_d = float(R['delta'].mean()); med_d = float(R['delta'].median())
-    verdict = 'PANDISHA' if (mean_d > 0.15 and better >= 0.6 * n and worse <= 0.15 * n) else ('MCHANGANYIKO' if mean_d > 0 else 'ACHA')
+    n = len(R); adopt = R[R['consistent']]['market'].tolist()
+    # UKWEL WA UCHAGUZI: masoko yaliyoboreka kwenye dirisha moja (delta > 0.05), yanaendelea kuboreka kwenye jingine?
+    sel12 = R[R['delta_1'] > 0.05]; sel21 = R[R['delta_2'] > 0.05]
+    oos_2 = float(sel12['delta_2'].mean()) if len(sel12) else float('nan')
+    oos_1 = float(sel21['delta_1'].mean()) if len(sel21) else float('nan')
+    corr = float(np.corrcoef(R['delta_1'], R['delta_2'])[0, 1]) if n > 5 else float('nan')
+    fam = R.groupby('family')[['delta_1', 'delta_2']].mean()
+    fam['both'] = (fam['delta_1'] > 0) & (fam['delta_2'] > 0)
     log("\n" + "=" * 70)
-    log(f"MATOKEO: masoko {n} | yameboreka {better} | yamedhoofika {worse} | tofauti kubwa (>0.15) {int(sig)}")
-    log(f"Wastani wa tofauti ya gain: {mean_d:+.3f} pointi | kati: {med_d:+.3f}")
-    log(f"Gain wastani: sasa {R['gain_sasa'].mean():.2f}% -> mpya {R['gain_mpya'].mean():.2f}%")
-    log("\nFAMILIA (wastani wa tofauti, idadi ya masoko):")
-    for f, r in fam.iterrows(): log(f"  {f:<28} {r['mean']:+.3f}  ({int(r['count'])})")
-    log("\nMASOKO 12 YALIYOBORESHWA ZAIDI:")
-    for r in R.head(12).itertuples(): log(f"  {r.market:<34} {r.gain_sasa:6.2f}% -> {r.gain_mpya:6.2f}%  ({r.delta:+.2f})")
-    log("\nMASOKO 8 YALIYODHOOFIKA ZAIDI:")
-    for r in R.tail(8).itertuples(): log(f"  {r.market:<34} {r.gain_sasa:6.2f}% -> {r.gain_mpya:6.2f}%  ({r.delta:+.2f})")
-    log(f"\nHUKUMU: {verdict}  (PANDISHA = mpya iingie kwenye injini; MCHANGANYIKO = tumia kwa masoko yaliyoboreka tu; ACHA = baki na ya sasa)")
-    summary = {'markets': n, 'better': better, 'worse': worse, 'mean_delta': mean_d, 'median_delta': med_d, 'verdict': verdict,
-               'gain_sasa': float(R['gain_sasa'].mean()), 'gain_mpya': float(R['gain_mpya'].mean()),
-               'families': {f: round(float(r['mean']), 4) for f, r in fam.iterrows()}, 'seconds': round(time.time() - T0)}
-    json.dump(summary, open(os.path.join(out, 'note_lab_summary.json'), 'w'), ensure_ascii=False, indent=1)
+    log(f"MATOKEO M2: masoko {n} | dirisha 1 (mwaka wa mwisho): wastani {R['delta_1'].mean():+.3f} | dirisha 2 (mwaka kabla): wastani {R['delta_2'].mean():+.3f}")
+    log(f"Gain wastani: sasa {R['gain_sasa_1'].mean():.2f}% / {R['gain_sasa_2'].mean():.2f}%  ->  mpya {R['gain_mpya_1'].mean():.2f}% / {R['gain_mpya_2'].mean():.2f}%")
+    log(f"Uhusiano wa tofauti kati ya madirisha mawili: {corr:+.2f}  (karibu 0 = tofauti ni kelele; juu = ni ya kweli)")
+    log(f"Masoko yaliyoboreka kwenye madirisha YOTE MAWILI: {len(adopt)} kati ya {n}")
+    log(f"UKWEL WA UCHAGUZI: yaliyochaguliwa kwa dirisha 1 -> dirisha 2: {oos_2:+.3f} pointi ({len(sel12)} masoko) | kinyume: {oos_1:+.3f} ({len(sel21)} masoko)")
+    log("\nFAMILIA zilizoboreka kwenye madirisha yote mawili:")
+    for f, r in fam[fam['both']].sort_values('delta_1', ascending=False).iterrows(): log(f"  {f:<28} {r['delta_1']:+.3f} / {r['delta_2']:+.3f}")
+    log("\nMASOKO YANAYOPENDEKEZWA (yameboreka yote mawili, kwa wastani wa tofauti):")
+    for r in R[R['consistent']].head(15).itertuples(): log(f"  {r.market:<34} {r.delta_1:+.2f} / {r.delta_2:+.2f}")
+    real = (not np.isnan(oos_2) and not np.isnan(oos_1) and oos_2 > 0.05 and oos_1 > 0.05 and corr > 0.2 and len(adopt) >= 10)
+    verdict = 'PANDISHA KWA MASOKO TEULE' if real else 'ACHA (uboreshaji si thabiti; baki na injini ya sasa)'
+    log(f"\nHUKUMU M2: {verdict}")
+    summary = {'markets': n, 'verdict': verdict, 'adopt': adopt if real else [], 'candidates': adopt, 'delta_window1': float(R['delta_1'].mean()),
+               'delta_window2': float(R['delta_2'].mean()), 'delta_corr': corr, 'oos_w1_to_w2': oos_2, 'oos_w2_to_w1': oos_1,
+               'seconds': round(time.time() - T0)}
+    summary = {k: (None if isinstance(v, float) and np.isnan(v) else v) for k, v in summary.items()}
+    json.dump(summary, open(os.path.join(out, 'promote.json'), 'w'), ensure_ascii=False, indent=1)
     return summary
 
 
@@ -194,14 +210,16 @@ def main():
     names, NEWF = derive(OUT)
     XB = np.hstack([XA, NEWF]); cat_b = cat_a + [False] * len(names)
     log(f"Features za msingi {XA.shape[1]} + mpya {len(names)} = {XB.shape[1]} | muda {round(time.time() - T0)}s")
-    # ukaguzi wa uaminifu wa makadirio (si kuvuja): uhusiano wa makadirio na matokeo halisi
     tg = stage1_targets(df)
     for k, nm in (('hg', 'x_hg'), ('ag', 'x_ag'), ('cor', 'x_cor'), ('yel', 'x_yel'), ('sot', 'x_sot')):
         e = NEWF[:, names.index(nm)]; ok = played & ~np.isnan(e) & ~np.isnan(tg[k])
         if ok.sum() > 100: log(f"  uhusiano wa makadirio na ukweli ({k}): {np.corrcoef(e[ok], tg[k][ok])[0, 1]:.3f} | wastani makadirio {e[ok].mean():.2f} vs halisi {tg[k][ok].mean():.2f}")
     markets = MK[:a.max_markets] if a.max_markets else MK
-    R = holdout_compare(XA, XB, cat_a, cat_b, Y, df, played, markets, a.quick)
-    report(R, a.out)
+    dates = df['Date'].values; last = dates[np.where(played)[0][-1]]; day = np.timedelta64(365, 'D')
+    end1 = last + np.timedelta64(1, 'D')
+    R1 = window_compare(XA, XB, cat_a, cat_b, Y, df, played, markets, a.quick, last - day, end1, 'D1')
+    R2 = window_compare(XA, XB, cat_a, cat_b, Y, df, played, markets, a.quick, last - 2 * day, last - day, 'D2')
+    report(R1, R2, a.out)
 
 
 if __name__ == '__main__':
