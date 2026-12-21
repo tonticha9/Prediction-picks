@@ -542,6 +542,22 @@ def record_predictions_pending():
 # safu zilizotoka kwenye data ya sasa ZINAFUTWA ili picha ya siku iwe
 # sawa kabisa na kile dashboard inachoonyesha.
 # ================================================================
+def _snapshot_keys_to_delete(existing_keys, seen_keys, now_local):
+    """Safu za picha ya siku zinazoruhusiwa kufutwa.
+    Inarudisha (funguo_za_kufuta, onyo). Mechi iliyoanza haifutwi kamwe; data mpya ikiondoa
+    zaidi ya nusu ya mechi zijazo (hitilafu ya data), hakuna kinachofutwa na onyo linarudi."""
+    seen_keys = set(seen_keys)
+    existing_keys = list(existing_keys)
+    deletable = [k for k in existing_keys
+                 if k not in seen_keys and k[0] is not None and k[0] > now_local]
+    future_existing = {(k[0], k[1], k[2]) for k in existing_keys
+                       if k[0] is not None and k[0] > now_local}
+    drop_matches = {(k[0], k[1], k[2]) for k in deletable}
+    if len(future_existing) >= 10 and len(drop_matches) > 0.5 * len(future_existing):
+        return [], f'data mpya inaondoa mechi {len(drop_matches)} kati ya {len(future_existing)} zijazo'
+    return deletable, None
+
+
 def record_daily_snapshot():
     today = today_eat()
     new_count = 0
@@ -587,11 +603,18 @@ def record_daily_snapshot():
                 existing[key] = obj
                 new_count += 1
 
-        # Futa safu za picha ya LEO ambazo hazipo tena kwenye data ya sasa
-        for key, r in list(existing.items()):
-            if key not in seen:
-                db.session.delete(r)
-                removed_count += 1
+        # Futa safu za picha ya LEO ambazo hazipo tena kwenye data ya sasa, KWA KINGA ZIFUATAZO
+        # (zinazuia History ya siku kupoteza mechi zake):
+        #  1) Mechi iliyokwisha anza HAIFUTWI kamwe. Data mpya (predictions.csv) haina mechi
+        #     zilizoanza, kwa hiyo bila kinga hii picha ya siku inakonda kadri siku inavyoenda.
+        #  2) Data mpya ikiwa na mechi chache sana kuliko picha iliyopo (hitilafu ya data),
+        #     hatufuti chochote na tunaandika onyo kwenye log.
+        del_keys, warn = _snapshot_keys_to_delete(existing.keys(), seen, now_eat())
+        if warn:
+            print(f'[record_daily_snapshot] ONYO ({section}): {warn} - sifuti chochote.')
+        for key in del_keys:
+            db.session.delete(existing[key])
+            removed_count += 1
 
         if new_objs:
             db.session.add_all(new_objs)
@@ -609,7 +632,19 @@ def _history_dates(section):
           .filter(PredictionDaily.section == section).distinct().all() if d[0]}
     d2 = {d[0] for d in db.session.query(PredictionRecord.shown_date)
           .filter(PredictionRecord.section == section).distinct().all() if d[0]}
-    return sorted({d.strftime('%Y-%m-%d') for d in (d1 | d2)}, reverse=True)
+    out = {d.strftime('%Y-%m-%d') for d in (d1 | d2)}
+    # Siku za mechi zenye rekodi kwenye PredictionRecord (hata kama picha ya siku haipo)
+    try:
+        cutoff = datetime.combine(today_eat() + timedelta(days=1), datetime.min.time())
+        for (d,) in db.session.query(db.func.date(PredictionRecord.match_date)).filter(
+                PredictionRecord.section == section,
+                PredictionRecord.match_date < cutoff).distinct().all():
+            if d:
+                out.add(str(d)[:10])
+    except Exception as e:
+        db.session.rollback()
+        print(f'[_history_dates] siku za mechi hazikupatikana: {e}')
+    return sorted(out, reverse=True)
 
 
 def _live_value_rows(day):
@@ -673,38 +708,94 @@ def _history_rows(section, day):
             print(f'[_history_rows] live value bets imeshindwa, natumia picha ya siku: {e}')
 
     all_snaps = PredictionDaily.query.filter_by(snap_date=day, section=section).all()
-    if not all_snaps:
+    snaps = [s for s in all_snaps if s.match_date is not None and s.match_date.date() == day]
+
+    # DAFTARI LA KUDUMU (PredictionRecord): kila pick iliyowahi kuonyeshwa, haifutwi kamwe.
+    # Inatumika kujaza pengo pale picha ya siku (PredictionDaily) haipo au imepungua,
+    # ili mechi ya siku isipotee kutoka History.
+    ledger = []
+    if day <= today_eat():
+        lo = datetime.combine(day, datetime.min.time())
+        ledger = PredictionRecord.query.filter(
+            PredictionRecord.section == section,
+            PredictionRecord.match_date >= lo,
+            PredictionRecord.match_date < lo + timedelta(days=1)).all()
+
+    if not snaps and not ledger:
+        if all_snaps:
+            return []
+        # Siku za zamani sana (kabla ya picha na kabla ya daftari): njia ya zamani
         return PredictionRecord.query.filter_by(section=section, shown_date=day).all()
 
-    snaps = [s for s in all_snaps if s.match_date.date() == day]
-    if not snaps:
-        return []
+    return _merge_history_rows(snaps, ledger)
 
-    min_md = min(s.match_date for s in snaps)
-    max_md = max(s.match_date for s in snaps)
+
+def _merge_history_rows(snaps, ledger):
+    """Unganisha picha ya siku (snaps) na daftari la kudumu (ledger) kwa kila mechi.
+    Picha kamili (>= nusu ya masoko ya daftari) inatumika; vinginevyo daftari."""
     res_map = {}
-    q = db.session.query(
-        PredictionRecord.match_date, PredictionRecord.home_team,
-        PredictionRecord.away_team, PredictionRecord.market,
-        PredictionRecord.result, PredictionRecord.first_probability
-    ).filter(
-        PredictionRecord.section == section,
-        PredictionRecord.match_date >= min_md,
-        PredictionRecord.match_date <= max_md
-    ).all()
-    for md, home, away, market, result, first_prob in q:
-        res_map[(md, home, away, market)] = (result, first_prob)
+    led_by = {}
+    for r in ledger:
+        res_map[(r.match_date, r.home_team, r.away_team, r.market)] = (r.result, r.first_probability)
+        led_by.setdefault((r.home_team, r.away_team, r.match_date), []).append(r)
+    snap_by = {}
+    for s in snaps:
+        snap_by.setdefault((s.home_team, s.away_team, s.match_date), []).append(s)
 
     rows = []
-    for s in snaps:
-        result, first_prob = res_map.get(
-            (s.match_date, s.home_team, s.away_team, s.market), ('PENDING', None))
-        rows.append(SimpleNamespace(
-            home_team=s.home_team, away_team=s.away_team, match_date=s.match_date,
-            market=s.market, probability=s.probability, real_odds=s.real_odds,
-            pro_tier=s.pro_tier, result=result, first_probability=first_prob,
-        ))
+    for key in set(snap_by) | set(led_by):
+        s_list = snap_by.get(key, [])
+        l_list = led_by.get(key, [])
+        if s_list and len(s_list) * 2 >= len(l_list):
+            for s in s_list:
+                result, first_prob = res_map.get(
+                    (s.match_date, s.home_team, s.away_team, s.market), ('PENDING', None))
+                rows.append(SimpleNamespace(
+                    home_team=s.home_team, away_team=s.away_team, match_date=s.match_date,
+                    market=s.market, probability=s.probability, real_odds=s.real_odds,
+                    pro_tier=s.pro_tier, result=result, first_probability=first_prob,
+                ))
+        else:
+            for r in l_list:
+                rows.append(SimpleNamespace(
+                    home_team=r.home_team, away_team=r.away_team, match_date=r.match_date,
+                    market=r.market, probability=r.probability, real_odds=r.real_odds,
+                    pro_tier=r.pro_tier, result=r.result or 'PENDING',
+                    first_probability=r.first_probability,
+                ))
     return rows
+
+
+def history_coverage_check(days=3):
+    """Ukaguzi wa kila refresh: kwa siku za karibuni, mechi zilizo kwenye daftari la kudumu
+    lakini hazimo kwenye picha ya siku. Inaandika onyo kwenye log (History bado inazionyesha
+    kupitia daftari, lakini onyo linaonyesha picha ya siku imepungua)."""
+    msgs = []
+    try:
+        today = today_eat()
+        for i in range(days):
+            day = today - timedelta(days=i)
+            lo = datetime.combine(day, datetime.min.time())
+            led = {(r[0], r[1], r[2]) for r in db.session.query(
+                PredictionRecord.home_team, PredictionRecord.away_team, PredictionRecord.match_date
+            ).filter(PredictionRecord.section == 'prediction',
+                     PredictionRecord.match_date >= lo,
+                     PredictionRecord.match_date < lo + timedelta(days=1)).all()}
+            snp = {(r[0], r[1], r[2]) for r in db.session.query(
+                PredictionDaily.home_team, PredictionDaily.away_team, PredictionDaily.match_date
+            ).filter(PredictionDaily.section == 'prediction',
+                     PredictionDaily.snap_date == day,
+                     PredictionDaily.match_date >= lo,
+                     PredictionDaily.match_date < lo + timedelta(days=1)).all()}
+            missing = len(led - snp)
+            if missing:
+                msgs.append(f'{day}: mechi {missing} kati ya {len(led)} hazimo kwenye picha ya siku')
+    except Exception as e:
+        db.session.rollback()
+        msgs.append(f'ukaguzi umeshindwa: {type(e).__name__}')
+    for m in msgs:
+        print(f'[history_audit] ONYO {m}')
+    return msgs
 
 
 # ================================================================
@@ -1618,6 +1709,12 @@ def snapshot_today(steps=None):
     t = time.time()
     record_daily_snapshot()
     mark('picha_ya_siku', t)
+
+    t = time.time()
+    audit = history_coverage_check()
+    if steps is not None and audit:
+        steps.append('history_audit: ' + '; '.join(audit))
+    mark('history_audit', t)
 
 
 def _run_refresh_job():
