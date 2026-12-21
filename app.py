@@ -1812,6 +1812,13 @@ except Exception as e:
 init_match_notes(app, get_data)
 init_hero(app)
 
+# NOTE Scorecard (ukurasa wa Admin: rekodi ya kila kauli ya NOTE). Ikishindwa, tovuti inaendelea.
+try:
+    from note_scorecard import register_note_scorecard
+    register_note_scorecard(app, admin_only)
+except Exception as e:
+    print(f'[WARN] note_scorecard imeshindwa kupakia: {type(e).__name__}: {e}')
+
 with app.app_context():
     # Database ikiwa chini (quota, matengenezo), app IFUNGUKE bila kuanguka.
     # Jedwali zitaundwa tena kwenye kuanza kwingine database ikirudi.
