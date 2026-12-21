@@ -1,4 +1,5 @@
 # .github/workflows/restore_history.yml
+# v2 (Dec 22 2026): hatua ya pili inarudisha NOTE za mechi za nyuma (match_note) kutoka git history ya data/notes.json.
 name: Restore History From Git
 
 on:
@@ -41,3 +42,12 @@ jobs:
           DAYS: ${{ github.event.inputs.days }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: python -u .github/scripts/restore_history_from_git.py
+
+      - name: Restore NOTE za mechi za nyuma
+        if: always()
+        env:
+          PYTHONUNBUFFERED: '1'
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DAYS: ${{ github.event.inputs.days }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: python -u .github/scripts/restore_notes_from_git.py
