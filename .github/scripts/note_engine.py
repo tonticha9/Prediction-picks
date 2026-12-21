@@ -318,6 +318,8 @@ POIS = {'pois_home': 'ushindi wa {H}', 'pois_draw': 'sare', 'pois_away': 'ushind
 # ------------------------------------------------------------------ 4) injini
 class Engine:
     LIFT_MIN, TOPN, CONFLICT_MIN, DUP_CORR, REL_MIN = 0.08, 2, 0.10, 0.85, 0.03
+    # Vizingiti vya kauli za muhtasari (vinatumika na summary() na tags() ili viwe sawa daima)
+    EQ_PCT, VL_PCT, L_PCT, HI_PCT, LO_PCT, REST_PCT = 35, 90, 70, 75, 25, 10
 
     def __init__(self, df, X, Y, groups, played, act, cut, gain_path, min_gain):
         self.df, self.X, self.act, self.groups = df, X, act, groups
@@ -517,9 +519,9 @@ class Engine:
         r = self.X.iloc[self.ti[t]]; S = []
         if np.isnan(r.get('elo_diff', np.nan)): return S
         ed, ea = r['elo_diff'], r['elo_abs']; pa = self.pct('elo_abs', ea)
-        if pa < 35: S.append(f"{H} na {A} zina uwezo wa karibu sawa (tofauti ya Elo {ed:+.0f}, ndogo kuliko {100-pa:.0f}% ya mechi nyingine). Matokeo ya kila upande yanawezekana, na masoko ya ushindi wa wazi yana nafasi ndogo.")
+        if pa < self.EQ_PCT: S.append(f"{H} na {A} zina uwezo wa karibu sawa (tofauti ya Elo {ed:+.0f}, ndogo kuliko {100-pa:.0f}% ya mechi nyingine). Matokeo ya kila upande yanawezekana, na masoko ya ushindi wa wazi yana nafasi ndogo.")
         else:
-            fav, und = (H, A) if ed > 0 else (A, H); w = 'kubwa sana' if pa >= 90 else ('kubwa' if pa >= 70 else 'ya wastani')
+            fav, und = (H, A) if ed > 0 else (A, H); w = 'kubwa sana' if pa >= self.VL_PCT else ('kubwa' if pa >= self.L_PCT else 'ya wastani')
             S.append(f"{fav} ina nguvu {w} kuliko {und} (tofauti ya Elo {abs(ed):.0f}, kubwa kuliko {pa:.0f}% ya mechi nyingine).")
         for col, key, hi, lo, unit in [('lam_tot', 'goals', "Mechi inatarajiwa kuwa na magoli mengi", "Mechi inatarajiwa kuwa na magoli machache", 'magoli'),
                                        ('lam_cor_tot', 'cor', "Corners nyingi zinatarajiwa", "Corners chache zinatarajiwa", 'corners'),
@@ -528,13 +530,35 @@ class Engine:
             v = r.get(col, np.nan)
             if np.isnan(v): continue
             p = self.pct(col, v)
-            if p >= 75 or p <= 25:
+            if p >= self.HI_PCT or p <= self.LO_PCT:
                 a = self.similar_avg(col, v, key)
                 if a is not None: S.append(f"{hi if p >= 75 else lo}: mechi zenye hali kama hii huwa na wastani wa {unit} {a:.1f} (kawaida ya ligi hii {self.lg_avg(lg, key):.1f}).")
         for col, tm in [('h_rest', H), ('a_rest', A)]:
             v = r.get(col, np.nan)
-            if not np.isnan(v) and self.pct(col, v) <= 10: S.append(f"{tm} wamepumzika siku {v:.0f} tu, chini kuliko {100-self.pct(col, v):.0f}% ya mechi nyingine.")
+            if not np.isnan(v) and self.pct(col, v) <= self.REST_PCT: S.append(f"{tm} wamepumzika siku {v:.0f} tu, chini kuliko {100-self.pct(col, v):.0f}% ya mechi nyingine.")
         return S[:5]
+
+    def tags(self, t, H, A, lg):
+        """Kauli za muhtasari kama TAG zenye muundo ('ufunguo:thamani'), zinazotumia vizingiti vilevile
+        vya summary(). Zinahifadhiwa kwenye notes.json ili rekodi ya kila kauli (NOTE Scorecard)
+        ifuatiliwe baada ya mechi. Haziathiri picks wala maandishi ya NOTE."""
+        r = self.X.iloc[self.ti[t]]; out = []
+        if np.isnan(r.get('elo_diff', np.nan)): return out
+        ed, ea = r['elo_diff'], r['elo_abs']; pa = self.pct('elo_abs', ea)
+        if pa < self.EQ_PCT: out.append('power:equal')
+        else:
+            out.append('power:very_large' if pa >= self.VL_PCT else ('power:large' if pa >= self.L_PCT else 'power:moderate'))
+            out.append('side:home' if ed > 0 else 'side:away')
+        for col, key in (('lam_tot', 'goals'), ('lam_cor_tot', 'cor'), ('lam_yel_tot', 'yel'), ('lam_sot_tot', 'sot')):
+            v = r.get(col, np.nan)
+            if np.isnan(v): continue
+            p = self.pct(col, v)
+            if p >= self.HI_PCT: out.append(f'{key}:high')
+            elif p <= self.LO_PCT: out.append(f'{key}:low')
+        for col, side in (('h_rest', 'home'), ('a_rest', 'away')):
+            v = r.get(col, np.nan)
+            if not np.isnan(v) and self.pct(col, v) <= self.REST_PCT: out.append(f'rest:short_{side}')
+        return out
 
     def note(self, t, H, A, lg, date, v8row=None):
         used = set(); fav, cau = self.picks(t); summ = self.summary(t, H, A, lg)
@@ -557,7 +581,7 @@ class Engine:
         if 'inapendelewa' in tr_ and 'tahadhari' in tr_:
             T += ["", f"Uaminifu (mwaka uliopita, mechi nyingi): 'inapendelewa' ilisema {100*tr_['inapendelewa']['alisema']:.0f}% na ikawa kweli {100*tr_['inapendelewa']['kweli']:.0f}%; 'tahadhari' ilisema {100*tr_['tahadhari']['alisema']:.0f}% na ikawa kweli {100*tr_['tahadhari']['kweli']:.0f}%."]
         T += ["", "Uchambuzi wa historia pekee. Hauathiri picks wala value bets."]
-        js.update({'summary': summ, 'text': "\n".join(T)}); return js
+        js.update({'summary': summ, 'tags': self.tags(t, H, A, lg), 'text': "\n".join(T)}); return js
 
 def load_v8(path):
     try:
