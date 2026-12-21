@@ -118,6 +118,7 @@
   {% if admin_tools_ok %}
   <a class="ad-tile" href="{{ url_for('admin_ai') }}"><span class="ic">🤖</span><b>Admin AI</b><small>Gemini: anajua mfumo wako</small></a>
   <a class="ad-tile" href="{{ url_for('admin_markets') }}"><span class="ic">📈</span><b>Market Analysis</b><small>Markets imara na dhaifu</small></a>
+  <a class="ad-tile" href="/admin/note-scorecard"><span class="ic">📒</span><b>NOTE Scorecard</b><small>Rekodi ya kauli za NOTE</small></a>
   {% endif %}
   <a class="ad-tile" href="{{ url_for('admin_users') }}"><span class="ic">👥</span><b>Watumiaji</b><small>Orodha na usimamizi</small></a>
   <form method="POST" action="{{ url_for('admin_refresh') }}" style="margin:0;">
