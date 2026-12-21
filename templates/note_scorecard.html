@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  .ns-hero { border-radius:20px; padding:18px; margin-bottom:14px; border:1px solid rgba(255,255,255,.12);
+             background:linear-gradient(135deg, rgba(245,158,11,.22), rgba(99,102,241,.22)); }
+  .ns-hero h2 { margin:0 0 6px; font-size:21px; }
+  .ns-hero p { margin:0; font-size:13px; color:var(--text-dim); line-height:1.5; }
+  .ns-meta { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px; }
+  .ns-meta div { padding:10px; border-radius:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); text-align:center; }
+  .ns-meta b { display:block; font-size:18px; }
+  .ns-meta small { color:var(--text-dim); font-size:11px; }
+  .ns-filter { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; font-size:13px; }
+  .ns-filter select, .ns-filter input { padding:7px 9px; border-radius:10px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:inherit; font-size:13px; }
+  .ns-btn { appearance:none; border:0; cursor:pointer; padding:8px 12px; border-radius:12px; font-size:13px; font-weight:700; color:#fff; background:linear-gradient(135deg,#6366f1,#10b981); text-decoration:none; }
+  .ns-title { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text-dim); margin:18px 0 8px; }
+  details.ns-sec { margin-bottom:8px; border:1px solid rgba(255,255,255,.1); border-radius:14px; background:rgba(255,255,255,.04); }
+  details.ns-sec > summary { cursor:pointer; padding:11px 12px; font-size:13.5px; font-weight:700; list-style:none; }
+  details.ns-sec > summary small { color:var(--text-dim); font-weight:400; margin-left:6px; }
+  .ns-wrap { overflow-x:auto; padding:0 8px 10px; }
+  table.ns { width:100%; border-collapse:collapse; font-size:12px; min-width:430px; }
+  table.ns th { text-align:right; color:var(--text-dim); font-weight:600; padding:5px 6px; border-bottom:1px solid rgba(255,255,255,.12); }
+  table.ns th:first-child, table.ns td:first-child { text-align:left; }
+  table.ns td { text-align:right; padding:6px; border-bottom:1px solid rgba(255,255,255,.06); white-space:nowrap; }
+  table.ns td:first-child { white-space:normal; word-break:break-word; }
+  tr.noise td { opacity:.45; }
+  .pos { color:#34d399; } .neg { color:#f87171; }
+  .ns-note { font-size:11.5px; color:var(--text-dim); line-height:1.5; margin:6px 2px 10px; }
+  .ns-err { padding:12px; border-radius:14px; border-left:4px solid var(--red); background:rgba(239,68,68,.08); font-size:13px; margin-bottom:12px; }
+</style>
+
+<div class="ns-hero">
+  <h2>📒 NOTE Scorecard</h2>
+  <p>Kila kauli ya NOTE (mf. "timu zina uwezo karibu sawa", "magoli mengi yanatarajiwa") inalinganishwa na matokeo halisi baada ya mechi.
+     Kauli zinahifadhiwa KABLA ya mechi, kwa hiyo hazibadilishwi baadaye. Haiathiri picks wala value bets.</p>
+</div>
+
+{% if error %}<div class="ns-err">Imeshindwa kusoma data: {{ error }}</div>{% endif %}
+
+<div class="ns-meta">
+  <div><b>{{ meta.get('settled_matches', 0) }}</b><small>mechi zilizosettle zenye NOTE</small></div>
+  <div><b>{{ meta.get('days', 0) }}</b><small>siku</small></div>
+  <div><b>{{ meta.get('claims', 0) }}</b><small>kauli zilizohifadhiwa</small></div>
+</div>
+
+<form class="ns-filter" method="get" action="/admin/note-scorecard">
+  <label>Siku
+    <select name="day">
+      <option value="">Jumla ya kipindi</option>
+      {% for d in days_list %}<option value="{{ d }}" {{ 'selected' if d == day else '' }}>{{ d }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Kipindi (siku) <input type="number" name="days" value="{{ span }}" min="7" max="365" style="width:70px;"></label>
+  <label>n ya chini <input type="number" name="min_n" value="{{ min_n }}" min="5" max="500" style="width:64px;"></label>
+  <label><input type="checkbox" name="all" value="1" {{ 'checked' if show_all else '' }}> onyesha masoko yote</label>
+  <button class="ns-btn" type="submit">Onyesha</button>
+  <a class="ns-btn" href="/admin" style="background:rgba(255,255,255,.1);">⬅ Admin</a>
+</form>
+
+{% if not sections and not error %}
+  <div class="ns-note">Bado hakuna kauli zenye matokeo. Kauli zinaanza kuhifadhiwa NOTE Engine ikiendeshwa na tags mpya, na zinaonekana hapa mechi zikiisha na Job A ikisettle.</div>
+{% endif %}
+
+{% if sections %}
+<div class="ns-title">Kauli za hali ya mechi → masoko</div>
+<div class="ns-note">
+  <b>Ilitokea</b> = mara ngapi soko lilitokea kwenye mechi zenye kauli hiyo. <b>Kawaida</b> = mara ngapi soko hilo hutokea kwenye mechi zote zenye NOTE.
+  <b>Tofauti</b> = Ilitokea − Kawaida. ROI = faida kwa stake 1 sawa, kwa picks zenye odds tu. Safu zilizofifia ni <b>kelele</b> (tofauti ndogo kuliko inavyoweza kutokea kwa bahati). Usitegemee safu zenye n ndogo.
+</div>
+{% for s in sections %}
+<details class="ns-sec">
+  <summary>{{ s.label }} <small>mechi {{ s.matches }}</small></summary>
+  <div class="ns-wrap">
+  {% if s.rows %}
+  <table class="ns">
+    <tr><th>Soko</th><th>n</th><th>Ilitokea</th><th>Kawaida</th><th>Tofauti</th><th>Odds</th><th>ROI</th></tr>
+    {% for r in s.rows %}
+    <tr class="{{ 'noise' if r.noise else '' }}">
+      <td>{{ r.market }}</td><td>{{ r.n }}</td>
+      <td>{{ '%.0f'|format(r.rate) }}%</td><td>{{ '%.0f'|format(r.base) }}%</td>
+      <td class="{{ 'pos' if r.lift > 0 else 'neg' }}">{{ '%+.0f'|format(r.lift) }}</td>
+      <td>{{ '%.2f'|format(r.odds) if r.odds else '-' }}</td>
+      <td class="{{ 'pos' if r.roi is not none and r.roi > 0 else ('neg' if r.roi is not none else '') }}">{{ ('%+.0f%%'|format(r.roi)) if r.roi is not none else '-' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="ns-note">Hakuna soko lenye n ≥ {{ min_n }} bado.</div>
+  {% endif %}
+  </div>
+</details>
+{% endfor %}
+{% endif %}
+
+{% if overall %}
+<div class="ns-title">Masoko "inapendelewa" na "tahadhari": je yalisema kweli?</div>
+<div class="ns-wrap">
+<table class="ns">
+  <tr><th>Aina</th><th>n</th><th>NOTE ilisema</th><th>Kawaida ya ligi</th><th>Ilitokea</th><th>ROI</th></tr>
+  {% for r in overall %}
+  <tr><td>{{ 'Inapendelewa' if r.kind == 'fav' else 'Tahadhari' }}</td><td>{{ r.n }}</td>
+      <td>{{ '%.0f'|format(r.said) }}%</td><td>{{ '%.0f'|format(r.usual) }}%</td><td>{{ '%.0f'|format(r.rate) }}%</td>
+      <td>{{ ('%+.0f%%'|format(r.roi)) if r.roi is not none else '-' }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% if mc_rows %}
+<details class="ns-sec" style="margin-top:8px;">
+  <summary>Kwa soko <small>{{ mc_rows|length }} zenye n kubwa zaidi</small></summary>
+  <div class="ns-wrap">
+  <table class="ns">
+    <tr><th>Soko</th><th>Aina</th><th>n</th><th>Ilisema</th><th>Ilitokea</th><th>ROI</th></tr>
+    {% for r in mc_rows %}
+    <tr><td>{{ r.market }}</td><td>{{ 'Pend.' if r.kind == 'fav' else 'Tah.' }}</td><td>{{ r.n }}</td>
+        <td>{{ '%.0f'|format(r.said) }}%</td><td>{{ '%.0f'|format(r.rate) }}%</td>
+        <td>{{ ('%+.0f%%'|format(r.roi)) if r.roi is not none else '-' }}</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</details>
+{% endif %}
+{% endif %}
+{% endblock %}
