@@ -626,7 +626,20 @@ def record_daily_snapshot():
     return new_count
 
 
+_dates_cache = {}
+
+
 def _history_dates(section):
+    """Orodha ya tarehe inakaa kwenye kumbukumbu sekunde 60 (ni queries 3 nzito)."""
+    hit = _dates_cache.get(section)
+    if hit and time.time() - hit[0] < 60:
+        return hit[1]
+    dates = _history_dates_db(section)
+    _dates_cache[section] = (time.time(), dates)
+    return dates
+
+
+def _history_dates_db(section):
     """Tarehe zote zenye picha ya siku, pamoja na tarehe za zamani (kabla ya picha)."""
     d1 = {d[0] for d in db.session.query(PredictionDaily.snap_date)
           .filter(PredictionDaily.section == section).distinct().all() if d[0]}
