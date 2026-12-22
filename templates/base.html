@@ -9,6 +9,8 @@
   <link rel="icon" type="image/png" href="/static/icon-192-1.png">
   <link rel="apple-touch-icon" href="/static/icon-192-1.png">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <style>
     /* ===== Vitufe vya kisasa na zana za kurasa (Nov 2026) ===== */
     .pro-bar { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; align-items:center; }
@@ -235,9 +237,42 @@
   </script>
   {% block scripts %}{% endblock %}
   <script>
+    // Mstari wa juu: unaonyesha mara moja kwamba kitufe kimeguswa
+    var _bar = document.createElement('div');
+    _bar.style.cssText = 'position:fixed;top:0;left:0;height:3px;width:0;z-index:200;background:#10b981;transition:width .8s ease-out';
+    document.body.appendChild(_bar);
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || a.target || a.origin !== location.origin || a.getAttribute('href').charAt(0) === '#') return;
+      _bar.style.width = '75%';
+    });
+    window.addEventListener('pageshow', function () { _bar.style.width = '0'; });
+
     if ('serviceWorker' in navigator) {
+      var sw = navigator.serviceWorker;
+      sw.addEventListener('message', function (e) {
+        if (!e.data || e.data.type !== 'fresh' || e.data.url !== location.href.split('#')[0]) return;
+        if (document.getElementById('freshBtn')) return;
+        var b = document.createElement('button');
+        b.id = 'freshBtn';
+        b.className = 'pro-btn';
+        b.textContent = '🔄 Data mpya ipo, gusa hapa';
+        b.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100;white-space:nowrap';
+        b.onclick = function () { location.replace(location.href); };
+        document.body.appendChild(b);
+      });
+      sw.startMessages();
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('/sw.js').catch(function () {});
+        sw.register('/sw.js').catch(function () {});
+        sw.ready.then(function (reg) {
+          if (!reg.active) return;
+          reg.active.postMessage({ type: 'check', url: location.href.split('#')[0] });
+          var paths = [];
+          document.querySelectorAll('#navDrawer a[href]').forEach(function (a) {
+            if (['/', '/upcoming', '/value-bets', '/history'].indexOf(a.pathname) !== -1 && a.pathname !== location.pathname) paths.push(a.pathname);
+          });
+          setTimeout(function () { reg.active.postMessage({ type: 'prefetch', paths: paths }); }, 1500);
+        });
       });
     }
   </script>
