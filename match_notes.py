@@ -8,6 +8,7 @@ NOTE ya kila mechi (Cross-Market Reference) kwa Dashboard, Zijazo, Value Bets na
 """
 import json
 import os
+import time
 from datetime import datetime, timedelta
 
 from models import db
@@ -15,6 +16,9 @@ from models import db
 NOTES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'notes.json')
 _file = {'mtime': None, 'notes': {}}
 _synced = {'mtime': None}
+# NOTE za siku nzima zinasomwa kwa query MOJA na kukaa kwenye kumbukumbu (dakika 5)
+_day_cache = {}
+_DAY_TTL = 300
 
 
 class MatchNote(db.Model):
@@ -149,9 +153,30 @@ def sync_notes(kickoffs=None):
             print(f'[match_notes] kuhifadhi kauli (note_claim) kumeshindwa: {type(e).__name__}: {e}')
         db.session.commit()
         _synced['mtime'] = _file['mtime']
+        _day_cache.clear()
     except Exception as e:
         db.session.rollback()
         print(f'[match_notes] kuhifadhi kumeshindwa: {type(e).__name__}: {e}')
+
+
+def _day_notes(day):
+    """{note_key: data} za siku moja: query moja tu badala ya moja kwa kila mechi."""
+    hit = _day_cache.get(day)
+    if hit and time.time() - hit[0] < _DAY_TTL:
+        return hit[1]
+    try:
+        nxt = (datetime.strptime(day, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d')
+        rows = db.session.query(MatchNote.note_key, MatchNote.data).filter(
+            MatchNote.note_key >= day, MatchNote.note_key < nxt).all()
+    except Exception as e:
+        db.session.rollback()
+        print(f'[match_notes] kusoma kumeshindwa: {e}')
+        return {}
+    if len(_day_cache) > 30:
+        _day_cache.clear()
+    data = dict(rows)
+    _day_cache[day] = (time.time(), data)
+    return data
 
 
 def note_for(home, away, date_value):
@@ -159,13 +184,12 @@ def note_for(home, away, date_value):
     day = _day(date_value)
     key = f'{day}|{home}|{away}'
     note = None
-    try:
-        row = MatchNote.query.filter_by(note_key=key).first()
-        if row:
-            note = json.loads(row.data)
-    except Exception as e:
-        db.session.rollback()
-        print(f'[match_notes] kusoma kumeshindwa: {e}')
+    raw = _day_notes(day).get(key)
+    if raw:
+        try:
+            note = json.loads(raw)
+        except ValueError:
+            pass
     if note is None and day >= _now_eat().strftime('%Y-%m-%d'):
         note = _file_notes().get(key)
     if not note:
