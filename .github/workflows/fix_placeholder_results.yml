@@ -1,0 +1,75 @@
+# .github/workflows/fix_placeholder_results.yml
+# Hatua 3c-1c (Dec 22 2026): kusahihisha mechi za zamani zenye matokeo bandia (FTR tupu, magoli 1-1) kwenye dataset
+# historical-complete-no-gap kwa kutumia matokeo halisi kutoka AllSportsAPI. Kwa mkono tu (Run workflow).
+# Anza na dry_run = yes (inaonyesha tu), kisha dry_run = no kupakia dataset iliyosahihishwa.
+# Inatumia concurrency group ileile ya Hourly Catchup ili zisiandike dataset kwa wakati mmoja.
+
+name: Fix Placeholder Results
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'yes = onyesha tu (hakuna kupakia Kaggle); no = pakia dataset'
+        type: choice
+        options:
+          - 'yes'
+          - 'no'
+        default: 'yes'
+      unresolved:
+        description: 'Mechi zisizopatikana: keep = ziache; drop = ziondoe kwenye dataset'
+        type: choice
+        options:
+          - 'keep'
+          - 'drop'
+        default: 'keep'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hourly-catchup
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install kaggle requests six
+          pip install -r requirements.txt
+
+      - name: Configure Kaggle credentials
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
+            echo "❌ Secrets KAGGLE_USERNAME au KAGGLE_KEY hazipo au ni tupu"
+            exit 1
+          fi
+          mkdir -p ~/.kaggle
+          rm -f ~/.kaggle/access_token
+          printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > ~/.kaggle/kaggle.json
+          chmod 600 ~/.kaggle/kaggle.json
+
+      - name: Fix placeholder results
+        env:
+          PYTHONUNBUFFERED: '1'
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          ALLSPORTSAPI_KEY: ${{ secrets.ALLSPORTSAPI_KEY }}
+          KAGGLE_DATASET_SLUG: tonticha/historical-complete-no-gap
+          APP_URL: ${{ secrets.APP_URL }}
+          REFRESH_SECRET: ${{ secrets.REFRESH_SECRET }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+          UNRESOLVED: ${{ github.event.inputs.unresolved }}
+        run: python -u .github/scripts/fix_placeholder_results.py
