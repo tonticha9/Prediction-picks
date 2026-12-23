@@ -1,20 +1,12 @@
 {
- "release_id": "2026-12-16_202612181725",
- "published_utc": "2026-12-18T17:27:36",
- "run_id": "50343568823",
+ "release_id": "2026-12-22_202612232259",
+ "published_utc": "2026-12-23T23:01:59",
+ "run_id": "51453195678",
  "rolled_back": false,
  "n_markets": 64,
- "data_end": "2026-12-16",
- "tier_demoted": [
-  "dc_12"
- ],
+ "data_end": "2026-12-22",
+ "tier_demoted": [],
  "history": [
-  {
-   "release_id": "2026-11-07_202611080636",
-   "published_utc": "2026-11-08T06:37:54",
-   "run_id": "42454282165",
-   "rolled_back": false
-  },
   {
    "release_id": "2026-11-07_202611081410",
    "published_utc": "2026-11-08T14:12:19",
@@ -67,6 +59,12 @@
    "release_id": "2026-12-16_202612172204",
    "published_utc": "2026-12-17T22:05:49",
    "run_id": "50164014145",
+   "rolled_back": false
+  },
+  {
+   "release_id": "2026-12-16_202612181725",
+   "published_utc": "2026-12-18T17:27:36",
+   "run_id": "50343568823",
    "rolled_back": false
   }
  ]
