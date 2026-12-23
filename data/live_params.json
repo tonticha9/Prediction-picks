@@ -1,90 +1,90 @@
 {
  "calib": {
-  "1h_away_win": [
-   1.1058,
-   0.0729
-  ],
   "1h_draw": [
-   1.0867,
-   -0.1376
+   1.0795,
+   -0.2051
+  ],
+  "1h_goals_over_1.5": [
+   1.1547,
+   -0.2113
   ],
   "1h_home_win": [
-   1.1909,
-   0.2099
+   1.1558,
+   0.1754
   ],
   "2h_away_goals_over_0.5": [
-   1.0717,
-   0.2218
-  ],
-  "2h_away_win": [
-   0.93,
-   0.1602
+   1.0886,
+   0.2268
   ],
   "2h_away_win@l": [
-   0.8736,
-   0.0136
+   0.8741,
+   0.0106
   ],
   "2h_goals_over_2.5": [
-   1.0307,
-   0.2325
+   1.0074,
+   0.327
   ],
   "2h_home_win@l": [
-   1.3934,
-   -0.0659
+   1.3908,
+   -0.0674
   ],
   "away_goals_over_2.5": [
-   1.1414,
-   0.2667
+   1.1483,
+   0.2737
   ],
   "away_goals_over_2.5@l": [
-   1.0911,
-   -0.0064
+   1.0912,
+   0.0022
   ],
   "btts_yes": [
-   0.9089,
-   0.0899
+   0.8734,
+   0.1381
   ],
   "goals_over_1.5": [
-   1.1086,
-   0.2773
+   1.115,
+   0.3327
   ],
   "goals_over_3.5@l": [
-   1.0771,
-   -0.1235
+   1.048,
+   -0.0772
+  ],
+  "home_goals_over_2.5": [
+   0.9292,
+   0.1273
   ]
  },
- "generated": "2026-12-22 10:35:13",
- "matches": 99,
+ "generated": "2026-12-23 10:35:33",
+ "matches": 101,
  "params": {
   "bayes_hi": 1.6,
-  "bayes_k": 19.53872,
+  "bayes_k": 17.13659,
   "bayes_lo": 0.65,
-  "cnt_ramp": 1.07,
-  "cnt_share_1h": 0.475,
-  "corner_a": 4.61539,
+  "cnt_ramp": 1.1,
+  "cnt_share_1h": 0.48,
+  "corner_a": 3.79097,
   "dur_1h": 47.0,
   "dur_2h": 49.0,
   "fav_trail": 0.5,
   "late_boost": 0.9,
   "late_start": 60.0,
-  "lead_dn": 0.06,
+  "lead_dn": 0.05,
   "miss_zero_w": 0.9,
-  "mom_beta": 0.11,
+  "mom_beta": 0.07,
   "mom_min": 6.0,
   "mom_window": 15.0,
   "prior_la": 1.15,
   "prior_lh": 1.45,
   "prior_w": 0.15,
-  "ramp": 1.15,
-  "red_opp": 1.4575,
-  "red_own": 0.6825,
-  "share_1h": 0.48,
+  "ramp": 1.11,
+  "red_opp": 1.4825,
+  "red_own": 0.595,
+  "share_1h": 0.49,
   "threat_beta": 0.0,
   "threat_clip": 0.8,
   "threat_k": 5.25493,
   "threat_warm": 25.0,
-  "trail_up": 0.1625,
-  "yellow_a": 7.51488
+  "trail_up": 0.2075,
+  "yellow_a": 7.03779
  },
  "version": 2
 }
