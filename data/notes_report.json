@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-12-25T11:53:04+00:00",
- "fixtures_in_predictions": 388,
- "notes_written": 388,
+ "generated_at": "2026-12-26T11:20:37+00:00",
+ "fixtures_in_predictions": 408,
+ "notes_written": 408,
  "skipped_name_mismatch": [],
  "skipped_no_history": [],
  "extra_history": {
@@ -62,5 +62,5 @@
   "models": 73,
   "train_matches": 65325
  },
- "seconds": 628
+ "seconds": 512
 }
