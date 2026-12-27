@@ -1,105 +1,93 @@
 HomeTeam,AwayTeam,match_date,market,probability_%,pro_tier,real_odds,ev_%,league
 M'Gladbach,Bayern Munich,2027-01-09 00:00:00,home_win,22.3,PRO_STRONG,7.5,67.3,D1
-Gil Vicente,Arouca,2026-12-28 00:00:00,away_win,45.5,PRO_STRONG,3.6,63.8,P1
-Iraklis,Volos Nfc,2027-01-09 00:00:00,away_win,38.2,PRO_STRONG,4.0,52.8,G1
-Man United,Nott'M Forest,2026-12-27 00:00:00,away_win,44.8,PRO_STRONG,3.4,52.3,E0
-St Johnstone,Hearts,2026-12-30 00:00:00,home_win,26.0,PRO_STRONG,5.0,30.0,SC0
+Gil Vicente,Arouca,2026-12-28 00:00:00,away_win,45.2,PRO_STRONG,3.6,62.7,P1
+Man United,Nott'M Forest,2026-12-27 00:00:00,away_win,45.0,PRO_STRONG,3.4,53.0,E0
+Iraklis,Volos Nfc,2027-01-09 00:00:00,away_win,37.9,PRO_STRONG,4.0,51.6,G1
+Newcastle,Nott'M Forest,2026-12-30 00:00:00,away_win,42.4,PRO_STRONG,3.3,39.9,E0
+St Johnstone,Hearts,2026-12-30 00:00:00,home_win,26.8,PRO_STRONG,5.0,34.0,SC0
 Sevilla,Celta,2027-01-11,home_win,69.7,PRO_STRONG,1.85,28.9,SP1
-Newcastle,Nott'M Forest,2026-12-30 00:00:00,away_win,38.9,PRO_STRONG,3.3,28.4,E0
-Everton,Sunderland,2026-12-26 00:00:00,away_win,29.6,PRO_STRONG,4.33,28.2,E0
 Eyupspor,Samsunspor,2027-01-18 00:00:00,home_win,20.7,PRO_STRONG,6.0,24.2,T1
+Anderlecht,St Truiden,2026-12-27,home_win,64.5,PRO_STRONG,1.9,22.6,B1
+Santa Clara,Estrela,2026-12-27 00:00:00,away_win,28.9,PRO_STRONG,4.2,21.4,P1
+Crystal Palace,Bournemouth,2026-12-30,dc_1x,66.2,PRO_STRONG,1.83,21.1,E0
 Ath Bilbao,Villarreal,2027-01-10,home_win,63.7,PRO_STRONG,1.9,21.0,SP1
 Corum,Konyaspor,2027-01-16 00:00:00,away_win,37.0,PRO_STRONG,3.25,20.2,T1
+Hull,Leeds,2026-12-29,dc_1x,60.1,PRO_STRONG,2.0,20.2,E0
+Paderborn,Rb Leipzig,2027-01-09 00:00:00,home_win,22.8,PRO_STRONG,5.25,19.7,D1
 Augsburg,M'Gladbach,2027-01-12,home_win,70.3,PRO_STRONG,1.7,19.5,D1
-Lyon,Lorient,2027-01-17,goals_over_25,62.5,PRO_MEDIUM,1.91,19.4,F1
-Anderlecht,St Truiden,2026-12-27,home_win,62.6,PRO_STRONG,1.9,18.9,B1
 Auxerre,Troyes,2027-01-16 00:00:00,away_win,46.6,PRO_STRONG,2.55,18.8,F1
-Marseille,Lille,2027-01-15 00:00:00,home_win,51.0,PRO_STRONG,2.3,17.3,F1
+Lyon,Lorient,2027-01-17,goals_over_25,62.2,PRO_MEDIUM,1.91,18.8,F1
 Bologna,Juventus,2027-01-03 00:00:00,home_win,33.5,PRO_STRONG,3.5,17.3,I1
-Crystal Palace,Bournemouth,2026-12-30,dc_1x,63.8,PRO_STRONG,1.83,16.8,E0
-Newcastle,Man City,2026-12-26,away_win,61.0,PRO_STRONG,1.91,16.5,E0
-Paderborn,Rb Leipzig,2027-01-09 00:00:00,home_win,23.1,PRO_STRONG,5.0,15.5,D1
-Villarreal,Sevilla,2027-01-03,home_win,60.7,PRO_STRONG,1.9,15.3,SP1
-Fc Koln,Dortmund,2027-01-12,dc_1x,62.8,PRO_STRONG,1.83,14.9,D1
-Estoril,Maritimo,2027-01-04,dc_12,86.4,PRO_STRONG,1.33,14.9,P1
-Santa Clara,Estrela,2026-12-27 00:00:00,away_win,29.4,PRO_STRONG,3.9,14.7,P1
-Lorient,Auxerre,2027-01-02,goals_over_25,57.2,PRO_MEDIUM,2.0,14.4,F1
+Marseille,Lille,2027-01-15 00:00:00,home_win,51.0,PRO_STRONG,2.3,17.3,F1
+Estoril,Maritimo,2027-01-04,dc_12,87.8,PRO_STRONG,1.33,16.8,P1
+Coventry,Brentford,2026-12-30,dc_1x,60.9,PRO_STRONG,1.91,16.3,E0
+Fc Koln,Dortmund,2027-01-12,dc_1x,63.2,PRO_STRONG,1.83,15.7,D1
+Villarreal,Sevilla,2027-01-03,home_win,60.6,PRO_STRONG,1.9,15.1,SP1
 Sevilla,Celta,2027-01-11,dc_12,88.0,PRO_STRONG,1.3,14.4,SP1
-Hull,Leeds,2026-12-29,dc_1x,56.9,PRO_STRONG,2.0,13.8,E0
-Malaga,Elche,2027-01-03,dc_x2,75.0,PRO_STRONG,1.5,12.5,SP1
-Charlton,Southampton,2026-12-26,dc_1x,58.6,PRO_STRONG,1.91,11.9,E1
+Lorient,Auxerre,2027-01-02,goals_over_25,56.9,PRO_MEDIUM,2.0,13.8,F1
+Malaga,Elche,2027-01-03,dc_x2,75.6,PRO_STRONG,1.5,13.4,SP1
+Hearts,Hibernian,2026-12-27,home_win,72.7,PRO_STRONG,1.55,12.7,SC0
+Aris,Paok,2027-01-10,away_win,55.0,PRO_STRONG,2.05,12.7,G1
+Gil Vicente,Arouca,2026-12-28,dc_x2,64.9,PRO_STRONG,1.73,12.3,P1
 Alaves,Sociedad,2027-01-10 00:00:00,home_win,47.0,PRO_STRONG,2.38,11.9,SP1
+Tottenham,Brighton,2026-12-29 00:00:00,away_win,42.7,PRO_STRONG,2.62,11.9,E0
+Hull,Leeds,2026-12-29,goals_over_15,81.8,PRO_MEDIUM,1.36,11.2,E0
 Torino,Venezia,2027-01-02 00:00:00,away_win,34.2,PRO_STRONG,3.25,11.2,I1
-Aris,Paok,2027-01-10 00:00:00,away_win,54.2,PRO_STRONG,2.05,11.1,G1
 Monaco,Nice,2027-01-02,home_win,58.1,PRO_STRONG,1.91,11.0,F1
-Stoke,Wrexham,2026-12-26,goals_over_15,73.9,PRO_MEDIUM,1.5,10.9,E1
-Lyon,Lorient,2027-01-17,goals_over_15,84.9,PRO_MEDIUM,1.3,10.4,F1
-Blackburn,Birmingham,2026-12-26,dc_1x,64.9,PRO_STRONG,1.7,10.3,E1
-Everton,Sunderland,2026-12-26,goals_over_15,81.1,PRO_MEDIUM,1.36,10.3,E0
-Hull,Leeds,2026-12-29,goals_over_15,80.6,PRO_MEDIUM,1.36,9.6,E0
+Santa Clara,Estrela,2026-12-27,dc_x2,57.9,PRO_STRONG,1.91,10.6,P1
+Lyon,Lorient,2027-01-17,goals_over_15,84.7,PRO_MEDIUM,1.3,10.1,F1
+Maritimo,Sp Braga,2026-12-28,goals_over_25,56.2,PRO_MEDIUM,1.95,9.6,P1
 Kocaelispor,Kasimpasa,2027-01-17 00:00:00,away_win,33.7,PRO_STRONG,3.25,9.5,T1
-Hearts,Hibernian,2026-12-27,goals_over_25,67.5,PRO_MEDIUM,1.62,9.4,SC0
-Dundee,St Mirren,2026-12-26,goals_over_25,60.7,PRO_MEDIUM,1.8,9.3,SC0
-Man United,Nott'M Forest,2026-12-27,dc_x2,60.5,PRO_STRONG,1.8,8.9,E0
-Panetolikos,Kifisia,2027-01-10,dc_12,80.1,PRO_STRONG,1.36,8.9,G1
 Fc Koln,Freiburg,2027-01-09,dc_x2,77.8,PRO_STRONG,1.4,8.9,D1
+Panetolikos,Kifisia,2027-01-10,dc_12,80.1,PRO_STRONG,1.36,8.9,G1
 Elche,Getafe,2027-01-08,dc_x2,69.3,PRO_STRONG,1.57,8.8,SP1
-Hearts,Hibernian,2026-12-27,home_win,69.3,PRO_STRONG,1.57,8.8,SC0
 Alaves,Sociedad,2027-01-10,dc_12,83.6,PRO_STRONG,1.3,8.7,SP1
-Santa Clara,Estrela,2026-12-27,dc_x2,60.4,PRO_STRONG,1.8,8.7,P1
-Iraklis,Volos Nfc,2027-01-09,dc_12,83.5,PRO_STRONG,1.3,8.5,G1
-Gil Vicente,Arouca,2026-12-28,dc_12,83.5,PRO_STRONG,1.3,8.5,P1
+Man United,Nott'M Forest,2026-12-27,dc_x2,60.2,PRO_STRONG,1.8,8.4,E0
 Union Berlin,Paderborn,2027-01-13 00:00:00,home_win,45.4,PRO_STRONG,2.38,8.1,D1
-Lille,Strasbourg,2027-01-03,goals_over_25,56.4,PRO_MEDIUM,1.91,7.7,F1
-Coventry,Brentford,2026-12-30,dc_1x,56.3,PRO_STRONG,1.91,7.5,E0
+Iraklis,Volos Nfc,2027-01-09,dc_12,82.9,PRO_STRONG,1.3,7.8,G1
 Monaco,Nice,2027-01-02,dc_12,83.9,PRO_STRONG,1.28,7.4,F1
-Monaco,Nice,2027-01-02,goals_over_25,62.1,PRO_MEDIUM,1.73,7.4,F1
-Gil Vicente,Arouca,2026-12-28,dc_x2,62.0,PRO_STRONG,1.73,7.3,P1
+Hearts,Hibernian,2026-12-27,goals_over_25,66.3,PRO_MEDIUM,1.62,7.4,SC0
+Anderlecht,St Truiden,2026-12-27,dc_12,85.9,PRO_STRONG,1.25,7.4,B1
 Rennes,Lens,2027-01-16 00:00:00,home_win,51.1,PRO_STRONG,2.1,7.3,F1
+Lille,Strasbourg,2027-01-03,goals_over_25,56.1,PRO_MEDIUM,1.91,7.2,F1
 Brest,Marseille,2027-01-02 00:00:00,away_win,41.2,PRO_STRONG,2.6,7.1,F1
-Le Mans,Lyon,2027-01-03,goals_over_25,55.8,PRO_MEDIUM,1.91,6.6,F1
+Monaco,Nice,2027-01-02,goals_over_25,61.8,PRO_MEDIUM,1.73,6.9,F1
 Rb Leipzig,Stuttgart,2027-01-12,dc_1x,85.3,PRO_STRONG,1.25,6.6,D1
-Stoke,Wrexham,2026-12-26,dc_1x,83.2,PRO_STRONG,1.28,6.5,E1
 Augsburg,M'Gladbach,2027-01-12,dc_12,87.2,PRO_STRONG,1.22,6.4,D1
-Kilmarnock,Falkirk,2026-12-30,goals_over_25,63.6,PRO_MEDIUM,1.67,6.2,SC0
-Levante,Valencia,2027-01-02,goals_over_25,55.6,PRO_MEDIUM,1.91,6.2,SP1
-Aberdeen,Motherwell,2026-12-30,dc_12,82.9,PRO_STRONG,1.28,6.1,SC0
-Tottenham,Brighton,2026-12-29,dc_x2,69.2,PRO_STRONG,1.53,5.9,E0
-Villarreal,Sevilla,2027-01-03,goals_over_25,65.2,PRO_MEDIUM,1.62,5.6,SP1
-Strasbourg,Le Mans,2027-01-16,goals_over_25,58.6,PRO_MEDIUM,1.8,5.5,F1
+Aris,Paok,2027-01-10,dc_12,81.8,PRO_STRONG,1.3,6.3,G1
+Aberdeen,Motherwell,2026-12-30,dc_12,83.0,PRO_STRONG,1.28,6.2,SC0
+Le Mans,Lyon,2027-01-03,goals_over_25,55.5,PRO_MEDIUM,1.91,6.0,F1
 Ath Bilbao,Villarreal,2027-01-10,dc_12,84.4,PRO_STRONG,1.25,5.5,SP1
 Atalanta,Como,2027-01-06,dc_x2,77.5,PRO_STRONG,1.36,5.4,I1
-Oud-Heverlee Leuven,Westerlo,2026-12-26,dc_1x,81.0,PRO_STRONG,1.3,5.3,B1
-Lorient,Auxerre,2027-01-02,goals_over_15,80.9,PRO_MEDIUM,1.3,5.2,F1
+Villarreal,Sevilla,2027-01-03,goals_over_25,65.0,PRO_MEDIUM,1.62,5.3,SP1
+Levante,Valencia,2027-01-02,goals_over_25,55.1,PRO_MEDIUM,1.91,5.2,SP1
+Feyenoord,Psv Eindhoven,2027-01-10,dc_1x,67.0,PRO_STRONG,1.57,5.2,N1
 Cagliari,Genoa,2027-01-02,dc_x2,73.0,PRO_STRONG,1.44,5.1,I1
 Lille,Strasbourg,2027-01-03,home_win,55.3,PRO_STRONG,1.9,5.1,F1
-Anderlecht,St Truiden,2026-12-27,dc_12,84.1,PRO_STRONG,1.25,5.1,B1
-Dortmund,Mainz,2027-01-08,dc_1x,89.0,PRO_STRONG,1.18,5.0,D1
+Lorient,Auxerre,2027-01-02,goals_over_15,80.8,PRO_MEDIUM,1.3,5.0,F1
 Man United,Nott'M Forest,2026-12-27,goals_over_15,87.5,PRO_MEDIUM,1.2,5.0,E0
-Corum,Konyaspor,2027-01-16,dc_x2,62.8,PRO_STRONG,1.67,4.9,T1
+Dortmund,Mainz,2027-01-08,dc_1x,89.0,PRO_STRONG,1.18,5.0,D1
 Juventus,Torino,2027-01-06,home_win,69.9,PRO_STRONG,1.5,4.9,I1
-Wolves,Swansea,2026-12-26,goals_over_15,86.0,PRO_MEDIUM,1.22,4.9,E1
-Aris,Paok,2027-01-10,dc_12,80.7,PRO_STRONG,1.3,4.9,G1
+Corum,Konyaspor,2027-01-16,dc_x2,62.8,PRO_STRONG,1.67,4.9,T1
+Strasbourg,Le Mans,2027-01-16,goals_over_25,58.3,PRO_MEDIUM,1.8,4.9,F1
 Paris FC,Le Havre,2027-01-03,dc_12,88.8,PRO_STRONG,1.18,4.8,F1
 Milan,Fiorentina,2027-01-05,dc_1x,85.7,PRO_STRONG,1.22,4.6,I1
 Atalanta,Como,2027-01-06,dc_1x,61.5,PRO_STRONG,1.7,4.5,I1
 Schalke 04,Werder Bremen,2027-01-14,dc_1x,69.6,PRO_STRONG,1.5,4.4,D1
-Fc Koln,Freiburg,2027-01-09,goals_over_25,60.2,PRO_MEDIUM,1.73,4.1,D1
-Benfica,Sp Lisbon,2026-12-29,goals_over_25,69.4,PRO_MEDIUM,1.5,4.1,P1
-Preston,Derby,2026-12-26,dc_1x,72.3,PRO_STRONG,1.44,4.1,E1
+Gil Vicente,Arouca,2026-12-28,goals_over_15,78.5,PRO_MEDIUM,1.33,4.4,P1
+Gil Vicente,Arouca,2026-12-28,dc_12,80.3,PRO_STRONG,1.3,4.4,P1
+Aston Villa,Liverpool,2026-12-30,dc_1x,68.1,PRO_STRONG,1.53,4.2,E0
 Mainz,Hoffenheim,2027-01-12,dc_1x,69.4,PRO_STRONG,1.5,4.1,D1
 Genoa,Monza,2027-01-05,dc_1x,76.5,PRO_STRONG,1.36,4.0,I1
-Sheffield United,Middlesbrough,2026-12-26,goals_over_15,81.2,PRO_MEDIUM,1.28,3.9,E1
-Oud-Heverlee Leuven,Westerlo,2026-12-26,dc_x2,56.6,PRO_STRONG,1.83,3.6,B1
+Hearts,Hibernian,2026-12-27,dc_12,85.1,PRO_STRONG,1.22,3.8,SC0
+Benfica,Sp Lisbon,2026-12-29,goals_over_25,69.2,PRO_MEDIUM,1.5,3.8,P1
+Fc Koln,Freiburg,2027-01-09,goals_over_25,59.9,PRO_MEDIUM,1.73,3.6,D1
 Sassuolo,Udinese,2027-01-07,dc_x2,62.0,PRO_STRONG,1.67,3.5,I1
-Aston Villa,Leeds,2026-12-26,goals_over_15,80.8,PRO_MEDIUM,1.28,3.4,E0
-Valencia,Malaga,2027-01-10,goals_over_15,79.5,PRO_MEDIUM,1.3,3.4,SP1
 Freiburg,Hamburg,2027-01-13,dc_12,86.1,PRO_STRONG,1.2,3.3,D1
-West Ham,Norwich,2026-12-26,goals_over_15,86.0,PRO_MEDIUM,1.2,3.2,E1
-Paris FC,Toulouse,2027-01-17,dc_12,82.4,PRO_STRONG,1.25,3.0,F1
+Valencia,Malaga,2027-01-10,goals_over_15,79.4,PRO_MEDIUM,1.3,3.2,SP1
 Ajax,Groningen,2027-01-17,dc_1x,93.6,PRO_STRONG,1.1,3.0,N1
-Newcastle,Nott'M Forest,2026-12-30,goals_over_15,82.3,PRO_MEDIUM,1.25,2.9,E0
-Lincoln,West Brom,2026-12-26,goals_over_15,73.4,PRO_MEDIUM,1.4,2.8,E1
-Strasbourg,Le Mans,2027-01-16,goals_over_15,82.2,PRO_MEDIUM,1.25,2.8,F1
-Lille,Strasbourg,2027-01-03,goals_over_15,80.3,PRO_MEDIUM,1.28,2.8,F1
-RAAL La Louviere,Waasland-Beveren,2026-12-26,dc_12,80.2,PRO_STRONG,1.28,2.7,B1
+Paris FC,Toulouse,2027-01-17,dc_12,82.4,PRO_STRONG,1.25,3.0,F1
+Newcastle,Nott'M Forest,2026-12-30,goals_over_15,82.2,PRO_MEDIUM,1.25,2.8,E0
+Lille,Strasbourg,2027-01-03,goals_over_15,80.2,PRO_MEDIUM,1.28,2.7,F1
+Man United,Sunderland,2026-12-30,goals_over_15,84.0,PRO_MEDIUM,1.22,2.5,E0
+Strasbourg,Le Mans,2027-01-16,goals_over_15,82.0,PRO_MEDIUM,1.25,2.5,F1
