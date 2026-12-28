@@ -1,508 +1,469 @@
 {
- "examples": 1774,
- "generated": "2026-12-27 10:35:29",
+ "examples": 1909,
+ "generated": "2026-12-28 12:01:43",
  "hist": {
   "enabled": true,
-  "examples": 1440,
-  "rows": 181,
+  "examples": 1575,
+  "rows": 190,
   "skipped_in_live": 35,
   "skipped_no_prior": 50,
-  "used": 96
+  "used": 105
  },
- "matches": 131,
+ "matches": 140,
  "matches_live": 35,
+ "n_calib": 54,
  "per_market": {
   "1h_away_win": {
-   "loss_default": 0.522112543564314,
-   "loss_now": 0.5116924376581465,
-   "n": 210
+   "loss_default": 0.34469060510509586,
+   "loss_now": 0.3457502499016075,
+   "n": 216
   },
   "1h_btts_no": {
-   "loss_default": 0.46301266512522393,
-   "loss_now": 0.45190262881007726,
-   "n": 200
+   "loss_default": 0.3054823086578688,
+   "loss_now": 0.3038465956058466,
+   "n": 212
   },
   "1h_btts_yes": {
-   "loss_default": 0.46301266512522393,
-   "loss_now": 0.45190262881007726,
-   "n": 200
+   "loss_default": 0.3054823086578688,
+   "loss_now": 0.3038465956058466,
+   "n": 212
   },
   "1h_dc_12": {
-   "loss_default": 0.5372623291246121,
-   "loss_now": 0.5274447117831375,
-   "n": 212
+   "loss_default": 0.5436917279258324,
+   "loss_now": 0.5514363437308827,
+   "n": 218
   },
   "1h_dc_1x": {
-   "loss_default": 0.522112543564314,
-   "loss_now": 0.5116924376581465,
-   "n": 210
+   "loss_default": 0.3446906051050959,
+   "loss_now": 0.3457502499016075,
+   "n": 216
   },
   "1h_dc_x2": {
-   "loss_default": 0.38082254996021675,
-   "loss_now": 0.3921145661391011,
-   "n": 211
+   "loss_default": 0.37557664375408323,
+   "loss_now": 0.37480509877133295,
+   "n": 217
   },
   "1h_draw": {
-   "loss_default": 0.537262329124612,
-   "loss_now": 0.5274447117831375,
-   "n": 212
+   "loss_default": 0.5436917279258324,
+   "loss_now": 0.5514363437308827,
+   "n": 218
   },
   "1h_goals_over_0.5": {
-   "loss_default": 0.6363118785431761,
-   "loss_now": 0.6210553053052432,
-   "n": 137
+   "loss_default": 0.6659663666175637,
+   "loss_now": 0.6849074927632333,
+   "n": 151
   },
   "1h_goals_over_1.5": {
-   "loss_default": 0.5117349297362749,
-   "loss_now": 0.5217341948280279,
-   "n": 190
+   "loss_default": 0.42262325503599935,
+   "loss_now": 0.4105616096908019,
+   "n": 202
   },
   "1h_goals_under_0.5": {
-   "loss_default": 0.6363118785431761,
-   "loss_now": 0.6210553053052432,
-   "n": 137
+   "loss_default": 0.6659663666175637,
+   "loss_now": 0.6849074927632333,
+   "n": 151
   },
   "1h_goals_under_1.5": {
-   "loss_default": 0.5117349297362749,
-   "loss_now": 0.5217341948280279,
-   "n": 190
+   "loss_default": 0.42262325503599935,
+   "loss_now": 0.41056160969080185,
+   "n": 202
   },
   "1h_home_win": {
-   "loss_default": 0.3808225499602168,
-   "loss_now": 0.39211456613910106,
-   "n": 211
+   "loss_default": 0.3755766437540833,
+   "loss_now": 0.37480509877133306,
+   "n": 217
   },
   "2h_away_goals_over_0.5": {
-   "loss_default": 0.6869274630643291,
-   "loss_now": 0.6845084640722068,
-   "n": 411
+   "loss_default": 0.6747310680223407,
+   "loss_now": 0.6787437428004698,
+   "n": 427
   },
   "2h_away_goals_under_0.5": {
-   "loss_default": 0.6869274630643291,
-   "loss_now": 0.6845084640722068,
-   "n": 411
+   "loss_default": 0.6747310680223407,
+   "loss_now": 0.6787437428004698,
+   "n": 427
   },
   "2h_away_win": {
-   "loss_default": 0.542037986508507,
-   "loss_now": 0.5299215894739324,
-   "n": 478
+   "loss_default": 0.5603045325978637,
+   "loss_now": 0.5542792059283892,
+   "n": 494
   },
   "2h_btts_no": {
-   "loss_default": 0.5828275822195222,
-   "loss_now": 0.5858288500800737,
-   "n": 453
+   "loss_default": 0.5587207630958695,
+   "loss_now": 0.5560740692599079,
+   "n": 472
   },
   "2h_btts_yes": {
-   "loss_default": 0.5828275822195222,
-   "loss_now": 0.5858288500800737,
-   "n": 453
+   "loss_default": 0.5587207630958695,
+   "loss_now": 0.5560740692599079,
+   "n": 472
   },
   "2h_dc_12": {
-   "loss_default": 0.5582586034877797,
-   "loss_now": 0.5567173957975637,
-   "n": 480
+   "loss_default": 0.5521897911591087,
+   "loss_now": 0.5547483141687188,
+   "n": 495
   },
   "2h_dc_1x": {
-   "loss_default": 0.542037986508507,
-   "loss_now": 0.5299215894739324,
-   "n": 478
+   "loss_default": 0.5603045325978638,
+   "loss_now": 0.5542792059283892,
+   "n": 494
   },
   "2h_dc_x2": {
-   "loss_default": 0.49862079836090445,
-   "loss_now": 0.4717657538038119,
-   "n": 469
+   "loss_default": 0.443933076022826,
+   "loss_now": 0.4362066214197306,
+   "n": 482
   },
   "2h_draw": {
-   "loss_default": 0.5582586034877797,
-   "loss_now": 0.5567173957975637,
-   "n": 480
+   "loss_default": 0.5521897911591087,
+   "loss_now": 0.554748314168719,
+   "n": 495
   },
   "2h_goals_over_0.5": {
-   "loss_default": 0.6351070114283708,
-   "loss_now": 0.6313172346038834,
-   "n": 370
+   "loss_default": 0.6022019675450562,
+   "loss_now": 0.6036418002510009,
+   "n": 376
   },
   "2h_goals_over_1.5": {
-   "loss_default": 0.6174489295620522,
-   "loss_now": 0.6216463860578031,
-   "n": 432
+   "loss_default": 0.631176947095466,
+   "loss_now": 0.6257822986877273,
+   "n": 449
   },
   "2h_goals_over_2.5": {
-   "loss_default": 0.5948691200513783,
-   "loss_now": 0.557258838657553,
-   "n": 459
+   "loss_default": 0.5170779118677884,
+   "loss_now": 0.49550097453968256,
+   "n": 481
   },
   "2h_goals_under_0.5": {
-   "loss_default": 0.6351070114283708,
-   "loss_now": 0.6313172346038834,
-   "n": 370
+   "loss_default": 0.6022019675450562,
+   "loss_now": 0.6036418002510009,
+   "n": 376
   },
   "2h_goals_under_1.5": {
-   "loss_default": 0.6174489295620522,
-   "loss_now": 0.6216463860578031,
-   "n": 432
+   "loss_default": 0.631176947095466,
+   "loss_now": 0.6257822986877273,
+   "n": 449
   },
   "2h_goals_under_2.5": {
-   "loss_default": 0.5948691200513783,
-   "loss_now": 0.557258838657553,
-   "n": 459
+   "loss_default": 0.5170779118677884,
+   "loss_now": 0.49550097453968256,
+   "n": 481
   },
   "2h_home_goals_over_0.5": {
-   "loss_default": 0.5981665050117986,
-   "loss_now": 0.5979270170005547,
-   "n": 412
+   "loss_default": 0.6151612156594165,
+   "loss_now": 0.6108304277514763,
+   "n": 421
   },
   "2h_home_goals_under_0.5": {
-   "loss_default": 0.5981665050117986,
-   "loss_now": 0.5979270170005547,
-   "n": 412
+   "loss_default": 0.6151612156594165,
+   "loss_now": 0.6108304277514763,
+   "n": 421
   },
   "2h_home_win": {
-   "loss_default": 0.49862079836090456,
-   "loss_now": 0.4717657538038119,
-   "n": 469
+   "loss_default": 0.44393307602282595,
+   "loss_now": 0.4362066214197305,
+   "n": 482
   },
   "away_goals_over_0.5": {
-   "loss_default": 0.7110701541147049,
-   "loss_now": 0.714808201693146,
-   "n": 276
+   "loss_default": 0.6654525314789244,
+   "loss_now": 0.6600985784057608,
+   "n": 330
   },
   "away_goals_over_1.5": {
-   "loss_default": 0.6115269079393685,
-   "loss_now": 0.6038410422045993,
-   "n": 416
+   "loss_default": 0.5009612524211557,
+   "loss_now": 0.49968246489979046,
+   "n": 445
   },
   "away_goals_over_2.5": {
-   "loss_default": 0.3270566792664578,
-   "loss_now": 0.32841628943394974,
-   "n": 445
+   "loss_default": 0.2907437990040113,
+   "loss_now": 0.280883269888154,
+   "n": 470
   },
   "away_goals_under_0.5": {
-   "loss_default": 0.7110701541147049,
-   "loss_now": 0.714808201693146,
-   "n": 276
+   "loss_default": 0.6654525314789244,
+   "loss_now": 0.6600985784057608,
+   "n": 330
   },
   "away_goals_under_1.5": {
-   "loss_default": 0.6115269079393685,
-   "loss_now": 0.6038410422045993,
-   "n": 416
-  },
-  "away_goals_under_2.5": {
-   "loss_default": 0.3270566792664578,
-   "loss_now": 0.32841628943394974,
+   "loss_default": 0.5009612524211557,
+   "loss_now": 0.49968246489979046,
    "n": 445
   },
+  "away_goals_under_2.5": {
+   "loss_default": 0.2907437990040113,
+   "loss_now": 0.280883269888154,
+   "n": 470
+  },
   "away_win": {
-   "loss_default": 0.36265096899248356,
-   "loss_now": 0.3692254687703277,
-   "n": 477
+   "loss_default": 0.36662442971977527,
+   "loss_now": 0.38107603042594157,
+   "n": 482
   },
   "btts_no": {
-   "loss_default": 0.7172286899943071,
-   "loss_now": 0.7006577510882865,
-   "n": 364
+   "loss_default": 0.6697924647067244,
+   "loss_now": 0.6604777877014065,
+   "n": 414
   },
   "btts_yes": {
-   "loss_default": 0.7172286899943071,
-   "loss_now": 0.7006577510882865,
-   "n": 364
+   "loss_default": 0.6697924647067244,
+   "loss_now": 0.6604777877014065,
+   "n": 414
   },
   "corners_over_1.5": {
-   "loss_default": 1.517874873349764,
-   "loss_now": 1.432470425273756,
+   "loss_default": 1.5178748733497642,
+   "loss_now": 1.3975149018828867,
    "n": 20
   },
   "corners_over_10.5": {
-   "loss_default": 0.28470382147304973,
-   "loss_now": 0.3335676502527141,
-   "n": 31
-  },
-  "corners_over_11.5": {
-   "loss_default": 0.23571700282888816,
-   "loss_now": 0.28860575893752505,
-   "n": 24
-  },
-  "corners_over_12.5": {
-   "loss_default": 0.18551007757436838,
-   "loss_now": 0.25199127381259034,
-   "n": 18
-  },
-  "corners_over_13.5": {
-   "loss_default": 0.15893995405874276,
-   "loss_now": 0.22371805223334362,
-   "n": 13
-  },
-  "corners_over_14.5": {
-   "loss_default": 0.15766975407808723,
-   "loss_now": 0.22116377329136538,
-   "n": 8
-  },
-  "corners_over_15.5": {
-   "loss_default": 0.14387904045516278,
-   "loss_now": 0.21157726795880663,
-   "n": 5
-  },
-  "corners_over_16.5": {
-   "loss_default": 0.10294951463987008,
-   "loss_now": 0.16252134065507393,
+   "loss_default": 0.2185688762220557,
+   "loss_now": 0.3821232306634977,
    "n": 4
   },
-  "corners_over_17.5": {
-   "loss_default": 0.09090662654732677,
-   "loss_now": 0.12297714139430516,
-   "n": 3
+  "corners_over_11.5": {
+   "loss_default": 0.3683133505245317,
+   "loss_now": 0.5572267831784499,
+   "n": 2
   },
-  "corners_over_18.5": {
+  "corners_over_12.5": {
+   "loss_default": 0.4998097615443431,
+   "loss_now": 0.8094832718783547,
+   "n": 1
+  },
+  "corners_over_13.5": {
+   "loss_default": 0.33752716839636476,
+   "loss_now": 0.5809688010071076,
+   "n": 1
+  },
+  "corners_over_14.5": {
+   "loss_default": 0.22053720362956686,
+   "loss_now": 0.40629832905456253,
+   "n": 1
+  },
+  "corners_over_15.5": {
+   "loss_default": 0.13901497219614584,
+   "loss_now": 0.2761177240462626,
+   "n": 1
+  },
+  "corners_over_16.5": {
+   "loss_default": 0.08432504911645441,
+   "loss_now": 0.18186935203205262,
+   "n": 1
+  },
+  "corners_over_17.5": {
    "loss_default": null,
-   "loss_now": 0.1269254952084613,
+   "loss_now": 0.11582500947705293,
    "n": 1
   },
   "corners_over_2.5": {
-   "loss_default": 1.1411983103875258,
-   "loss_now": 1.0279106623006466,
-   "n": 34
+   "loss_default": 0.6699237258458799,
+   "loss_now": 0.578434046678747,
+   "n": 20
   },
   "corners_over_3.5": {
-   "loss_default": 1.2037529801999618,
-   "loss_now": 1.1746821205448639,
-   "n": 59
-  },
-  "corners_over_4.5": {
-   "loss_default": 0.8234632892159489,
-   "loss_now": 0.7643224702801422,
-   "n": 63
-  },
-  "corners_over_5.5": {
-   "loss_default": 0.6662639685622194,
-   "loss_now": 0.5951808830682913,
-   "n": 64
-  },
-  "corners_over_6.5": {
-   "loss_default": 0.524493253031821,
-   "loss_now": 0.46290757843317454,
-   "n": 63
-  },
-  "corners_over_7.5": {
-   "loss_default": 0.41741747234017473,
-   "loss_now": 0.37863147727363794,
-   "n": 53
-  },
-  "corners_over_8.5": {
-   "loss_default": 0.3843508669190305,
-   "loss_now": 0.3281923094223762,
-   "n": 44
-  },
-  "corners_over_9.5": {
-   "loss_default": 0.3466225256464808,
-   "loss_now": 0.33660751959986857,
-   "n": 38
-  },
-  "dc_12": {
-   "loss_default": 0.6020165259973739,
-   "loss_now": 0.5948958600000512,
-   "n": 481
-  },
-  "dc_1x": {
-   "loss_default": 0.3626509689924836,
-   "loss_now": 0.36922546877032775,
-   "n": 477
-  },
-  "dc_x2": {
-   "loss_default": 0.48646380377427334,
-   "loss_now": 0.4735960780746747,
-   "n": 475
-  },
-  "draw": {
-   "loss_default": 0.602016525997374,
-   "loss_now": 0.5948958600000513,
-   "n": 481
-  },
-  "goal_next_10min": {
-   "loss_default": 0.5355760662885295,
-   "loss_now": 0.5415449809242266,
-   "n": 363
-  },
-  "goals_over_0.5": {
-   "loss_default": 0.470124763591761,
-   "loss_now": 0.4691111652541464,
-   "n": 194
-  },
-  "goals_over_1.5": {
-   "loss_default": 0.6850957427256866,
-   "loss_now": 0.7107819912269592,
-   "n": 328
-  },
-  "goals_over_2.5": {
-   "loss_default": 0.6053229366731215,
-   "loss_now": 0.605691424438915,
-   "n": 392
-  },
-  "goals_over_3.5": {
-   "loss_default": 0.466556297963405,
-   "loss_now": 0.4632821091542633,
-   "n": 432
-  },
-  "goals_over_4.5": {
-   "loss_default": 0.35102597102322713,
-   "loss_now": 0.3494944321311095,
-   "n": 426
-  },
-  "goals_under_0.5": {
-   "loss_default": 0.470124763591761,
-   "loss_now": 0.4691111652541464,
-   "n": 194
-  },
-  "goals_under_1.5": {
-   "loss_default": 0.6850957427256866,
-   "loss_now": 0.7107819912269592,
-   "n": 328
-  },
-  "goals_under_2.5": {
-   "loss_default": 0.6053229366731215,
-   "loss_now": 0.605691424438915,
-   "n": 392
-  },
-  "goals_under_3.5": {
-   "loss_default": 0.466556297963405,
-   "loss_now": 0.4632821091542633,
-   "n": 432
-  },
-  "goals_under_4.5": {
-   "loss_default": 0.35102597102322713,
-   "loss_now": 0.3494944321311095,
-   "n": 426
-  },
-  "home_goals_over_0.5": {
-   "loss_default": 0.5621756543577918,
-   "loss_now": 0.5741424623975604,
-   "n": 282
-  },
-  "home_goals_over_1.5": {
-   "loss_default": 0.45663531416688324,
-   "loss_now": 0.45083750838030845,
-   "n": 405
-  },
-  "home_goals_over_2.5": {
-   "loss_default": 0.4229656176871262,
-   "loss_now": 0.3926955752119873,
-   "n": 448
-  },
-  "home_goals_under_0.5": {
-   "loss_default": 0.5621756543577918,
-   "loss_now": 0.5741424623975604,
-   "n": 282
-  },
-  "home_goals_under_1.5": {
-   "loss_default": 0.45663531416688324,
-   "loss_now": 0.45083750838030845,
-   "n": 405
-  },
-  "home_goals_under_2.5": {
-   "loss_default": 0.4229656176871262,
-   "loss_now": 0.3926955752119873,
-   "n": 448
-  },
-  "home_win": {
-   "loss_default": 0.48646380377427345,
-   "loss_now": 0.4735960780746746,
-   "n": 475
-  },
-  "next_goal_away": {
-   "loss_default": 0.6597231216482864,
-   "loss_now": 0.6564086843994558,
-   "n": 481
-  },
-  "next_goal_home": {
-   "loss_default": 0.5309549365977323,
-   "loss_now": 0.5319199788167075,
-   "n": 481
-  },
-  "no_more_goals": {
-   "loss_default": 0.5695125883538423,
-   "loss_now": 0.5722334451475382,
-   "n": 481
-  },
-  "yellows_over_0.5": {
-   "loss_default": 0.28267397059928107,
-   "loss_now": 0.3715771982912617,
-   "n": 23
-  },
-  "yellows_over_1.5": {
-   "loss_default": 0.49089245936962567,
-   "loss_now": 0.4231321349839092,
-   "n": 30
-  },
-  "yellows_over_10.5": {
-   "loss_default": 0.06312537860390588,
-   "loss_now": 0.046595462964037174,
+   "loss_default": 0.8674863544201931,
+   "loss_now": 0.7737967306435278,
    "n": 31
   },
-  "yellows_over_11.5": {
-   "loss_default": 0.02769103266808364,
-   "loss_now": 0.01790256801534948,
+  "corners_over_4.5": {
+   "loss_default": 0.42690351629018547,
+   "loss_now": 0.3644847613928701,
+   "n": 30
+  },
+  "corners_over_5.5": {
+   "loss_default": 0.23149501679943693,
+   "loss_now": 0.18986153995736285,
+   "n": 27
+  },
+  "corners_over_6.5": {
+   "loss_default": 0.1301689771449869,
+   "loss_now": 0.09859032529848004,
+   "n": 24
+  },
+  "corners_over_7.5": {
+   "loss_default": 0.0810629285011361,
+   "loss_now": 0.06184038871985381,
+   "n": 17
+  },
+  "corners_over_8.5": {
+   "loss_default": 0.1876035395821288,
+   "loss_now": 0.05407937950929758,
+   "n": 8
+  },
+  "corners_over_9.5": {
+   "loss_default": 0.2005946864136434,
+   "loss_now": 0.29936992337388785,
+   "n": 7
+  },
+  "dc_12": {
+   "loss_default": 0.6367698912959786,
+   "loss_now": 0.5996949375560772,
+   "n": 494
+  },
+  "dc_1x": {
+   "loss_default": 0.36662442971977527,
+   "loss_now": 0.38107603042594157,
+   "n": 482
+  },
+  "dc_x2": {
+   "loss_default": 0.4827867429784176,
+   "loss_now": 0.46024677214178233,
+   "n": 487
+  },
+  "draw": {
+   "loss_default": 0.6367698912959786,
+   "loss_now": 0.5996949375560773,
+   "n": 494
+  },
+  "goal_next_10min": {
+   "loss_default": 0.5124095834939529,
+   "loss_now": 0.5078085896351506,
+   "n": 367
+  },
+  "goals_over_0.5": {
+   "loss_default": 0.45550322354910366,
+   "loss_now": 0.4515190382157611,
+   "n": 222
+  },
+  "goals_over_1.5": {
+   "loss_default": 0.6764008971800034,
+   "loss_now": 0.6753957940607113,
+   "n": 356
+  },
+  "goals_over_2.5": {
+   "loss_default": 0.6048551343800512,
+   "loss_now": 0.5867493561429914,
+   "n": 431
+  },
+  "goals_over_3.5": {
+   "loss_default": 0.387179088355909,
+   "loss_now": 0.3879337222668759,
+   "n": 464
+  },
+  "goals_over_4.5": {
+   "loss_default": 0.14040793577618044,
+   "loss_now": 0.1436866011368364,
+   "n": 464
+  },
+  "goals_under_0.5": {
+   "loss_default": 0.45550322354910366,
+   "loss_now": 0.4515190382157611,
+   "n": 222
+  },
+  "goals_under_1.5": {
+   "loss_default": 0.6764008971800034,
+   "loss_now": 0.6753957940607113,
+   "n": 356
+  },
+  "goals_under_2.5": {
+   "loss_default": 0.6048551343800512,
+   "loss_now": 0.5867493561429914,
+   "n": 431
+  },
+  "goals_under_3.5": {
+   "loss_default": 0.387179088355909,
+   "loss_now": 0.3879337222668759,
+   "n": 464
+  },
+  "goals_under_4.5": {
+   "loss_default": 0.14040793577618044,
+   "loss_now": 0.1436866011368364,
+   "n": 464
+  },
+  "home_goals_over_0.5": {
+   "loss_default": 0.5967683611078459,
+   "loss_now": 0.610488677633794,
+   "n": 306
+  },
+  "home_goals_over_1.5": {
+   "loss_default": 0.39913252126775567,
+   "loss_now": 0.3960893415923835,
+   "n": 426
+  },
+  "home_goals_over_2.5": {
+   "loss_default": 0.23429688921815,
+   "loss_now": 0.23396023266103336,
+   "n": 471
+  },
+  "home_goals_under_0.5": {
+   "loss_default": 0.5967683611078459,
+   "loss_now": 0.610488677633794,
+   "n": 306
+  },
+  "home_goals_under_1.5": {
+   "loss_default": 0.39913252126775567,
+   "loss_now": 0.3960893415923835,
+   "n": 426
+  },
+  "home_goals_under_2.5": {
+   "loss_default": 0.23429688921815,
+   "loss_now": 0.23396023266103336,
+   "n": 471
+  },
+  "home_win": {
+   "loss_default": 0.4827867429784176,
+   "loss_now": 0.4602467721417822,
+   "n": 487
+  },
+  "next_goal_away": {
+   "loss_default": 0.6066077137834388,
+   "loss_now": 0.6120216517363579,
+   "n": 496
+  },
+  "next_goal_home": {
+   "loss_default": 0.5237374640257771,
+   "loss_now": 0.5090317776838168,
+   "n": 496
+  },
+  "no_more_goals": {
+   "loss_default": 0.5608014586845534,
+   "loss_now": 0.5531083304292346,
+   "n": 496
+  },
+  "yellows_over_0.5": {
+   "loss_default": 0.38093700880958636,
+   "loss_now": 0.5598567643410866,
+   "n": 16
+  },
+  "yellows_over_1.5": {
+   "loss_default": 0.6050838137266772,
+   "loss_now": 0.5199603818973518,
    "n": 22
   },
-  "yellows_over_12.5": {
-   "loss_default": 0.014397278097761127,
-   "loss_now": 0.008955596444024171,
-   "n": 10
-  },
-  "yellows_over_13.5": {
-   "loss_default": 0.008786594557688657,
-   "loss_now": 0.005727593431720394,
-   "n": 3
-  },
-  "yellows_over_14.5": {
-   "loss_default": 0.00438119557832966,
-   "loss_now": 0.002837722122158426,
-   "n": 1
-  },
   "yellows_over_2.5": {
-   "loss_default": 0.5397937215577325,
-   "loss_now": 0.41898243383157713,
-   "n": 51
+   "loss_default": 0.7022635967589422,
+   "loss_now": 0.5290706474342824,
+   "n": 33
   },
   "yellows_over_3.5": {
-   "loss_default": 0.2481562413041675,
-   "loss_now": 0.19882487155292872,
-   "n": 54
+   "loss_default": 0.18945854400338363,
+   "loss_now": 0.1076675109308302,
+   "n": 33
   },
   "yellows_over_4.5": {
-   "loss_default": 0.306881368463388,
-   "loss_now": 0.26622395196654924,
-   "n": 57
+   "loss_default": 0.11518338244260773,
+   "loss_now": 0.04095567475156325,
+   "n": 31
   },
   "yellows_over_5.5": {
-   "loss_default": 0.4552020847739213,
-   "loss_now": 0.44291417977766917,
-   "n": 57
+   "loss_default": 0.07466147601166752,
+   "loss_now": 0.018674775294957653,
+   "n": 26
   },
   "yellows_over_6.5": {
-   "loss_default": 0.7031846507939886,
-   "loss_now": 0.8607839371644797,
-   "n": 49
+   "loss_default": 0.05304804328493342,
+   "loss_now": 0.010406016128001872,
+   "n": 12
   },
   "yellows_over_7.5": {
-   "loss_default": 1.4820800815037185,
-   "loss_now": 1.6529122077196357,
-   "n": 40
-  },
-  "yellows_over_8.5": {
-   "loss_default": 1.3808561793042673,
-   "loss_now": 1.395465372698671,
-   "n": 42
-  },
-  "yellows_over_9.5": {
-   "loss_default": 1.4494113716973769,
-   "loss_now": 1.4922476754024698,
-   "n": 38
+   "loss_default": 0.03398602467837051,
+   "loss_now": 0.006953074976248746,
+   "n": 4
   }
  },
- "published": false,
- "reason": "vya sasa vinabaki (kipya hakijashinda kwa kiwango cha kutosha: 0.5447243557640641 dhidi ya 0.5410916938527215)",
+ "published": true,
+ "reason": "vigezo vipya vimeshinda vya sasa kwenye mechi za karibuni (0.50347 -> 0.50018)",
  "val": {
-  "candidate": 0.5447243557640641,
-  "current": 0.5410916938527215,
-  "default": 0.5480128518168841
+  "candidate": 0.5001803092361977,
+  "current": 0.5034730318654689,
+  "default": 0.500718170393626
  }
 }
