@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-28T13:43:23+00:00",
- "fixtures_in_predictions": 368,
- "notes_written": 368,
+ "generated_at": "2026-12-29T13:05:21+00:00",
+ "fixtures_in_predictions": 401,
+ "notes_written": 401,
  "skipped_name_mismatch": [],
  "skipped_no_history": [],
  "extra_history": {
-  "E2": 3944,
-  "EC": 3920,
+  "E2": 3956,
+  "EC": 3929,
   "NOR": 1828,
   "MEX": 2484,
   "BRA": 2951
@@ -14,54 +14,55 @@
  "learned": {
   "elo_k": 10.0,
   "elo_hfa": 60.0,
-  "lift_min": 0.07,
+  "lift_min": 0.09,
   "disabled_markets": [
-   "goals_over_25"
+   "booking_pts_over_35"
   ],
   "truth_last_year": {
    "inapendelewa": {
-    "n": 41161,
-    "alisema": 0.5137,
-    "kweli": 0.5171,
-    "kawaida": 0.3693
+    "n": 30227,
+    "alisema": 0.5338,
+    "kweli": 0.5365,
+    "kawaida": 0.3658
    },
    "tahadhari": {
-    "n": 41612,
-    "alisema": 0.2743,
-    "kweli": 0.2797,
-    "kawaida": 0.4038
+    "n": 30167,
+    "alisema": 0.265,
+    "kweli": 0.265,
+    "kawaida": 0.4111
    }
   }
  },
  "models": 73,
- "train_matches": 50247,
+ "train_matches": 50250,
  "ligi5": {
   "learned": {
    "elo_k": 10.0,
    "elo_hfa": 60.0,
-   "lift_min": 0.07,
+   "lift_min": 0.06,
    "disabled_markets": [
-    "dc_12_and_over25",
+    "away_goals_over_15",
     "dc_1x_and_over25",
-    "goals_over_25"
+    "goals_over_25",
+    "sot_under_75"
    ],
    "truth_last_year": {
     "inapendelewa": {
-     "n": 53061,
-     "alisema": 0.5512,
-     "kweli": 0.5535,
-     "kawaida": 0.4157
+     "n": 61012,
+     "alisema": 0.5574,
+     "kweli": 0.5613,
+     "kawaida": 0.4338
     },
     "tahadhari": {
-     "n": 48324,
-     "alisema": 0.3232,
-     "kweli": 0.3251,
-     "kawaida": 0.454
+     "n": 52342,
+     "alisema": 0.3433,
+     "kweli": 0.3446,
+     "kawaida": 0.4666
     }
    }
   },
   "models": 74,
-  "train_matches": 65374
+  "train_matches": 65398
  },
- "seconds": 617
+ "seconds": 614
 }
