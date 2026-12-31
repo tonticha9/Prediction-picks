@@ -1,15 +1,15 @@
 {
- "generated": "2026-12-30 14:38 UTC",
- "archive_files_v6": 61,
- "archive_files_v8": 61,
- "matches_with_results": 982,
- "rows_evaluated": 26411,
+ "generated": "2026-12-31 14:50 UTC",
+ "archive_files_v6": 62,
+ "archive_files_v8": 62,
+ "matches_with_results": 996,
+ "rows_evaluated": 26794,
  "markets_total": 54,
  "markets_tested": 41,
- "v8_better": 4,
+ "v8_better": 3,
  "v6_better": 2,
- "same": 35,
- "mean_diff_ll": -0.0001,
+ "same": 36,
+ "mean_diff_ll": -0.0002,
  "first_match": "2026-10-18",
- "last_match": "2026-12-29"
+ "last_match": "2026-12-30"
 }
