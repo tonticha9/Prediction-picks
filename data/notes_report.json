@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-12-31T12:46:47+00:00",
- "fixtures_in_predictions": 408,
- "notes_written": 408,
+ "generated_at": "2027-01-01T13:09:22+00:00",
+ "fixtures_in_predictions": 416,
+ "notes_written": 416,
  "skipped_name_mismatch": [],
  "skipped_no_history": [],
  "extra_history": {
@@ -20,7 +20,7 @@
   ],
   "truth_last_year": {
    "inapendelewa": {
-    "n": 36134,
+    "n": 36136,
     "alisema": 0.5386,
     "kweli": 0.5381,
     "kawaida": 0.3829
@@ -47,21 +47,21 @@
    ],
    "truth_last_year": {
     "inapendelewa": {
-     "n": 54382,
-     "alisema": 0.5364,
-     "kweli": 0.5392,
-     "kawaida": 0.3983
+     "n": 53835,
+     "alisema": 0.5412,
+     "kweli": 0.5456,
+     "kawaida": 0.4029
     },
     "tahadhari": {
-     "n": 49327,
-     "alisema": 0.3079,
-     "kweli": 0.3071,
-     "kawaida": 0.4375
+     "n": 49524,
+     "alisema": 0.3139,
+     "kweli": 0.3139,
+     "kawaida": 0.443
     }
    }
   },
   "models": 74,
   "train_matches": 65444
  },
- "seconds": 625
+ "seconds": 421
 }
